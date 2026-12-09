@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/public-shell.ts": {
+      "includeFiles": "dist/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/" },
+    { "source": "/dashboard/:path*", "destination": "/" },
+    { "source": "/sign-in", "destination": "/" },
+    { "source": "/signup", "destination": "/" },
+    { "source": "/:username", "destination": "/api/public-shell?username=:username" },
+    { "source": "/:username/:path*", "destination": "/api/public-shell?username=:username" },
+    { "source": "/(.*)", "destination": "/" }
+  ]
+}

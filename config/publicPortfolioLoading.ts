@@ -27,17 +27,3 @@ export function portfolioLoadingBootstrap(value: unknown): string {
   const design = resolvePortfolioLoadingDesign(value);
   return `<style id="portfolio-loading-theme">html,body,#root{background:${portfolioLoadingBackgrounds[design]};}</style><script>document.documentElement.dataset.portfolioDesign=${JSON.stringify(design)};</script>`;
 }
-
-export const publicPortfolioVercelFunctions = {
-  'api/public-shell.ts': { includeFiles: 'dist/**' },
-} as const;
-
-export const publicPortfolioVercelRewrites = [
-  { source: '/dashboard', destination: '/' },
-  { source: '/dashboard/:path*', destination: '/' },
-  { source: '/sign-in', destination: '/' },
-  { source: '/signup', destination: '/' },
-  { source: '/:username', destination: '/api/public-shell?username=:username' },
-  { source: '/:username/:path*', destination: '/api/public-shell?username=:username' },
-  { source: '/(.*)', destination: '/' },
-] as const;
