@@ -1,5 +1,5 @@
 # Gigbells
-A no-code portfolio builder designed for marketers, developers, designers, agencies, and freelancers to effortlessly showcase their work, experiences, and accomplishments, and offer their services
+A no-code portfolio builder designed for marketers, developers, designers, agencies, and freelancers to effortlessly showcase their work, experiences, accomplishments, and offer their services.
 
 #### ✅ Link: https://gigbells.vercel.app/
 
@@ -15,7 +15,11 @@ Gigbells is built using the following tech stack and additional libraries:
 - Axios
 - TailwindCSS
 - Material UI
+- React Router
+- DnD Kit
 - React Quill
+- React Easy Crop
+- Google OAuth
 - React Hot Toast
 - React Icons
 - Deploy on Vercel
@@ -25,21 +29,27 @@ Gigbells is built using the following tech stack and additional libraries:
 - Typescript
 - Mongoose
 - Jsonwebtoken
-- Bcryptjs
+- Bcrypt
 - Cloudinary
 - Multer
+- Google Auth Library
+- Zod
+- Helmet
+- Express Rate Limit
 - Deploy on Vercel
 
 ## 💡 Features
-- Create and manage collections, add multiple cards to each collection and organize work efficiently
-- Rename or delete collections, and easily edit or remove cards as needed.
-- Customize card color, text opacity, title, size, link, and add subpage as needed.
-- When creating a subpage, add description, functionality, skills, code/live project URLs, and upload multiple images to showcase project details effectively
-- Update profile with your name, bio, skills, location, social links, about, experience, and education.
+- Create and manage collections, add multiple cards to each collection, and reorder collections with drag and drop.
+- Rename, delete, or hide collections, and easily edit or remove cards as needed.
+- Customize card color, text opacity, title, size, link, media type, and add a subpage as needed.
+- When creating a subpage, add a rich description, functionality, skills, code/live project URLs, and multiple images to showcase project details effectively.
+- Update your profile with your name, bio, profile image, skills, location, social links, about, experience, and education.
 - Create, edit and showcase services to attract potential clients or visitors.
-- Secure signup and login system with guest mode for easy access
-- Create a unique username during signup, which becomes your public profile URL
-- Store and manage images seamlessly with Cloudinary integration.
+- Switch between five portfolio designs anytime to see how your portfolio looks in each one, but editing is allowed only in the default Classic design.
+- Add and verify an email address, send a test message, and receive inquiries from your portfolio’s contact form.
+- Secure email/password and Google signup/sign-in, plus guest mode to instantly test and explore Gigbells.
+- Create a unique username during signup, which becomes your public profile URL.
+- Store and manage portfolio images securely with Cloudinary integration.
 - A dedicated public page for showcasing work to clients and recruiters.
 
 ## ⭐ Author

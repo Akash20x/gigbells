@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { fetchUserInfo, signIn, signUp } from '../services/authServices';
-import { updateProfile, editProfileImage, fetchUserPortfolio, fetchPortfolioPreview, createAbout, createPosition, deletePosition, updatePosition, createEducation, deleteEducation, updateEducation, createService, deleteService, updateService, fetchProfileServices } from '../services/profileServices';
+import { fetchUserInfo, signIn, signInWithGoogle, signUp } from '../services/authServices';
+import { updateProfile, editProfileImage, fetchUserPortfolio, fetchPortfolioPreview, createAbout, createPosition, deletePosition, updatePosition, createEducation, deleteEducation, updateEducation, createService, deleteService, updateService, fetchPublicContactSettings, savePortfolioDesign, saveResponseEmail, verifyResponseEmail } from '../services/profileServices';
 import { AxiosErrorResponse, User } from '../misc/types';
 
 const initialState: User = {
@@ -16,6 +16,7 @@ const initialState: User = {
         social: [], 
         userName: ''
     },
+    accountEmail: '',
     profileImage: '',
     about: "",
     positions: [],
@@ -53,12 +54,13 @@ const initialState: User = {
     previewServiceModal: false,
     isNewService: false,
     currentService: "",
+    contactAvailable: false,
     editService: {
         serviceIndex: -1,
         name: '',
         feeType: '',
         fixedCost: {
-            currency: '',
+            currency: 'INR',
             cost: '',
             durationType: ''
         },
@@ -76,6 +78,7 @@ const userSlice = createSlice({
         logOut(state) {
             localStorage.removeItem("token")
             state.token = null;
+            state.error = null;
         },
         setAbout(state, action) {
             state.about = action?.payload
@@ -232,6 +235,10 @@ const userSlice = createSlice({
         setEditService(state, action) {
             const { field, value } = action.payload;
 
+            if (field === 'feeType' && value === 'Fixed fee' && !state.editService.fixedCost?.currency) {
+                state.editService.fixedCost = { ...state.editService.fixedCost, currency: 'INR' };
+            }
+
             if(field === 'currency' || field === 'cost' || field === 'durationType'){
                 state.editService = {
                     ...state.editService,
@@ -265,7 +272,7 @@ const userSlice = createSlice({
                 name: '',
                 feeType: '',
                 fixedCost: {
-                    currency: '',
+                    currency: 'INR',
                     cost: '',
                     durationType: ''
                 },
@@ -290,7 +297,7 @@ const userSlice = createSlice({
                 serviceIndex,
                 name,
                 feeType,
-                fixedCost,
+                fixedCost: { ...fixedCost, currency: fixedCost?.currency || 'INR' },
                 skills,
                 description,
                 deliverables 
@@ -334,15 +341,18 @@ const userSlice = createSlice({
         builder.addCase(signIn.rejected, (state, action) => {
             state.error = (action.payload as AxiosErrorResponse).message;
         })
-        builder.addCase(updateProfile.pending, (state) => {
-            state.loading = true;
+        builder.addCase(signInWithGoogle.fulfilled, (_, action) => {
+            localStorage.setItem("token", action.payload.token);
+            return { ...initialState, token: action.payload.token };
         })
-        builder.addCase(updateProfile.fulfilled, (state) => {
-            state.loading = false;
+        builder.addCase(signInWithGoogle.rejected, (state, action) => {
+            state.error = (action.payload as AxiosErrorResponse).message;
+        })
+        builder.addCase(updateProfile.fulfilled, (state, action) => {
             state.error = null
+            state.profile = { ...state.profile, ...action.payload }
         })
         builder.addCase(updateProfile.rejected, (state, action) => {
-            state.loading = false;
             state.error = (action.payload as AxiosErrorResponse).message;
         })
         builder.addCase(editProfileImage.fulfilled, (state, action) => {
@@ -354,36 +364,44 @@ const userSlice = createSlice({
         })
 
 
-        builder.addCase(fetchUserInfo.pending, (state) => {
-            state.loading = true;
-        })
         builder.addCase(fetchUserInfo.fulfilled, (state, action) => {
-            state.loading = false;
             state.error = null
             const payload = action.payload;
             state.profile.userName = payload?.user?.userName
         }) 
         builder.addCase(fetchUserInfo.rejected, (state, action) => {
-            state.loading = false;
             state.error = (action.payload as AxiosErrorResponse).message;
         })
 
 
         builder.addCase(fetchUserPortfolio.pending, (state) => {
             state.loading = true;
+            state.error = null;
         })
         builder.addCase(fetchUserPortfolio.fulfilled, (state, action) => {
             state.loading = false;
             state.error = null
-            const { name, description, skills, location, social = [], 
+            const { name, description, skills, location, responseEmail, responseEmailVerified, pendingResponseEmail, social = [],
                   userName, image, about, positions, educationRecords, services } = action.payload.profile;
+
+            // A profile is created lazily for a new account and has only a
+            // username/name at first. Normalize optional collections before
+            // the dashboard tries to edit them.
+            const profileSkills = Array.isArray(skills) ? skills : [];
+            const profileSocial = Array.isArray(social) ? social : [];
+
+            state.accountEmail = action.payload.accountEmail ?? '';
 
             state.profile = {
                 name: name,
+                activeDesign: action.payload.profile.activeDesign,
                 description,
-                skills,
-                location,
-                social: social.length === 0 ? [{ platform: "", link: "" }] : social,
+                skills: profileSkills,
+                location: typeof location === "string" && location.trim() ? location : "India",
+                responseEmail,
+                responseEmailVerified,
+                pendingResponseEmail,
+                social: profileSocial.length === 0 ? [{ platform: "", link: "" }] : profileSocial,
                 userName
             };
 
@@ -399,10 +417,38 @@ const userSlice = createSlice({
         })
         builder.addCase(fetchUserPortfolio.rejected, (state, action) => {
             state.loading = false;
+            const message = (action.payload as AxiosErrorResponse | undefined)?.message ?? 'Could not load your profile.';
+
+            if (message === 'Invalid token') {
+                localStorage.removeItem("token");
+                state.token = null;
+                state.error = null;
+                return;
+            }
+
+            state.error = message;
+        })
+        builder.addCase(saveResponseEmail.fulfilled, (state, action) => {
+            state.profile.pendingResponseEmail = action.payload.pendingResponseEmail;
+            state.error = null;
+        })
+        builder.addCase(saveResponseEmail.rejected, (state, action) => {
+            state.error = (action.payload as AxiosErrorResponse).message;
+        })
+        builder.addCase(verifyResponseEmail.fulfilled, (state, action) => {
+            state.profile.responseEmail = action.payload.responseEmail;
+            state.profile.responseEmailVerified = action.payload.responseEmailVerified;
+            state.profile.pendingResponseEmail = undefined;
+            state.error = null;
+        })
+        builder.addCase(verifyResponseEmail.rejected, (state, action) => {
             state.error = (action.payload as AxiosErrorResponse).message;
         })
         builder.addCase(fetchPortfolioPreview.pending, (state) => {
             state.previewLoading = true;
+        })
+        builder.addCase(savePortfolioDesign.fulfilled, (state, action) => {
+            state.profile.activeDesign = action.payload;
         })
         builder.addCase(fetchPortfolioPreview.fulfilled, (state, action) => {
             state.previewLoading = false;
@@ -411,6 +457,7 @@ const userSlice = createSlice({
                   userName, image, about, positions, educationRecords, services } = action.payload.profile;
 
             state.profile = {
+                ...state.profile,
                 name,
                 description,
                 skills,
@@ -431,20 +478,23 @@ const userSlice = createSlice({
             state.profileImage = image
         })
         builder.addCase(fetchPortfolioPreview.rejected, (state, action) => {
+            if (action.meta.aborted) return;
             state.previewLoading = false;
-            state.error = (action.payload as AxiosErrorResponse).message;
+            state.error = (action.payload as AxiosErrorResponse | undefined)?.message ?? "Portfolio unavailable";
         })
-        builder.addCase(fetchProfileServices.pending, (state) => {
+        builder.addCase(fetchPublicContactSettings.pending, (state) => {
             state.loading = true;
+            state.error = null;
         })
-        builder.addCase(fetchProfileServices.fulfilled, (state, action) => {
+        builder.addCase(fetchPublicContactSettings.fulfilled, (state, action) => {
             state.loading = false;
             state.error = null
             state.services = action.payload.services
+            state.contactAvailable = Boolean(action.payload.contactAvailable)
         })
-        builder.addCase(fetchProfileServices.rejected, (state, action) => {
+        builder.addCase(fetchPublicContactSettings.rejected, (state, action) => {
             state.loading = false;
-            state.error = (action.payload as AxiosErrorResponse).message;
+            state.error = (action.payload as AxiosErrorResponse | undefined)?.message ?? 'Could not load services.';
         })
         builder.addCase(createAbout.fulfilled, (state, action) => {  
             state.error = null

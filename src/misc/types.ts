@@ -1,13 +1,16 @@
+import type { PortfolioDesign } from "../portfolioDesigns/designRegistry";
+
 export interface Card {
     _id?: string;
     cardIndex?: number;
-    style: 'text' | 'image' | 'text_image';
+    style: 'text' | 'image' | 'text_image' | 'gif';
     color: string;
     size: 'large' | 'small';
     body: string;
     opacity: number;
     url: string;
     image: string;
+    mediaKind?: 'image' | 'gif';
     isSubPage: boolean;
     subPage: {
         description: string;
@@ -21,10 +24,11 @@ export interface Card {
     }
 }
 
-interface Collection {
+export interface Collection {
     _id?: string;
     name: string;
     cards: Card[];
+    isPublished?: boolean;
 }
 
 export interface Portfolio {
@@ -60,10 +64,14 @@ export interface Service {
 }
 
 export interface ProfileData {
+    activeDesign?: PortfolioDesign;
     name?: string;
     description?: string;
     skills: string[];
     location?: string;
+    responseEmail?: string;
+    responseEmailVerified?: boolean;
+    pendingResponseEmail?: string;
     social: {
         link: string;
         platform?: string;
@@ -102,6 +110,7 @@ export interface Education {
 
 export interface User {
     profile: ProfileData;
+    accountEmail: string;
     profileImage: string;
     loading: boolean;
     previewLoading: boolean;
@@ -119,6 +128,7 @@ export interface User {
     showServiceModal: boolean;
     previewServiceModal: boolean;
     currentService: string;
+    contactAvailable: boolean;
     isNewService: boolean;
     isNewPosition: boolean;
     isNewEducationItem: boolean;

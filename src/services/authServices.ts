@@ -1,8 +1,9 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios'
+import apiClient from './apiClient'
 import { handleAxiosError } from '../misc';
+import { backendApiUrl } from "../config/environment";
 
-const BASE_API = `${import.meta.env.PORTAL_BACKEND_API_URL}/api/auth`
+const BASE_API = `${backendApiUrl}/api/auth`
 
 export const signUp = createAsyncThunk(
     "user/signUp",
@@ -11,7 +12,7 @@ export const signUp = createAsyncThunk(
         const {name, email, password, userName} = details
       
         try {
-        const response = await axios.post(`${BASE_API}/register`, {
+        const response = await apiClient.post(`${BASE_API}/register`, {
             name,
             email,
             password,
@@ -36,7 +37,7 @@ export const signIn = createAsyncThunk(
         const {email, password} = details
       
         try {
-        const response = await axios.post(`${BASE_API}/login`, {
+        const response = await apiClient.post(`${BASE_API}/login`, {
             email,
             password,
         });
@@ -52,6 +53,21 @@ export const signIn = createAsyncThunk(
     }
 )
 
+export const signInWithGoogle = createAsyncThunk(
+    "user/signInWithGoogle",
+    async (code: string, { rejectWithValue }) => {
+      try {
+        const response = await apiClient.post(`${BASE_API}/google`, { code }, {
+          headers: { "X-Requested-With": "XmlHttpRequest" },
+        });
+        return response.data;
+      } catch (error) {
+        const handledError = handleAxiosError(error);
+        return rejectWithValue(handledError);
+      }
+    },
+);
+
 
 export const fetchUserInfo = createAsyncThunk(
   "user/fetchUserInfo",
@@ -63,7 +79,7 @@ export const fetchUserInfo = createAsyncThunk(
         },
       };
 
-      const response = await axios.get(`${BASE_API}/profile`, config);
+      const response = await apiClient.get(`${BASE_API}/profile`, config);
 
       return response.data;
     } catch (error) {

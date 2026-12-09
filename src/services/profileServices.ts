@@ -1,10 +1,61 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios'
+import apiClient from './apiClient'
 import { setPortfolio } from '../redux/portfolioSlice';
 import { Education, Position, ProfileData, Service } from '../misc/types';
+import type { PortfolioDesign } from '../portfolioDesigns/designRegistry';
 import { handleAxiosError } from '../misc';
+import { backendApiUrl } from "../config/environment";
 
-const BASE_API = `${import.meta.env.PORTAL_BACKEND_API_URL}/api`
+const BASE_API = `${backendApiUrl}/api`
+
+export const savePortfolioDesign = createAsyncThunk(
+    "user/savePortfolioDesign",
+    async (activeDesign: PortfolioDesign) => {
+        const { data } = await apiClient.patch<{ activeDesign: PortfolioDesign }>(
+            `${BASE_API}/portfolio-design`,
+            { activeDesign },
+            { headers: { Authorization: "Bearer " + localStorage.getItem("token") }, timeout: 10000 },
+        );
+        return data.activeDesign;
+    },
+);
+
+export const saveResponseEmail = createAsyncThunk(
+  "user/saveResponseEmail",
+  async (responseEmail: string, { rejectWithValue }) => {
+    try {
+      const { data } = await apiClient.patch<{ responseEmail?: string; responseEmailVerified?: boolean; pendingResponseEmail?: string }>(
+        `${BASE_API}/contact-settings`,
+        { responseEmail },
+        { headers: { Authorization: "Bearer " + localStorage.getItem("token") } },
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(handleAxiosError(error));
+    }
+  },
+);
+
+export const verifyResponseEmail = createAsyncThunk(
+  "user/verifyResponseEmail",
+  async (code: string, { rejectWithValue }) => {
+    try {
+      const { data } = await apiClient.post<{ responseEmail: string; responseEmailVerified: boolean; pendingResponseEmail: string }>(
+        `${BASE_API}/contact-settings/verify`,
+        { code },
+        { headers: { Authorization: "Bearer " + localStorage.getItem("token") } },
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(handleAxiosError(error));
+    }
+  },
+);
+
+export const sendResponseEmailTest = async () => {
+  const { data } = await apiClient.post<{ message: string }>(`${BASE_API}/contact-settings/test`);
+  return data;
+};
 
 
 export const updateProfile = createAsyncThunk(
@@ -19,7 +70,7 @@ export const updateProfile = createAsyncThunk(
             },
             };
 
-        const response = await axios.post(`${BASE_API}`, profile,config);
+        const response = await apiClient.post(`${BASE_API}`, profile,config);
 
         return response.data
       
@@ -34,13 +85,12 @@ export const updateProfile = createAsyncThunk(
 
 export const editProfileImage = createAsyncThunk(
     "user/editProfileImage",
-    async (details: {image: File | null, userName: string, imageId?: string}, { rejectWithValue }) => {
+    async (details: {image: File | null, imageId?: string}, { rejectWithValue }) => {
 
-        const {image, userName, imageId = ""} = details
+        const {image, imageId = ""} = details
 
         const formData = new FormData();
         image && formData.append("image", image); 
-        formData.append("userName", userName); 
         formData.append("imageId", imageId);
 
         try {
@@ -53,7 +103,7 @@ export const editProfileImage = createAsyncThunk(
             },
             };
 
-        const response = await axios.post(`${BASE_API}/edit-profile-image`, formData ,config);
+        const response = await apiClient.post(`${BASE_API}/edit-profile-image`, formData ,config);
 
         return response.data
       
@@ -77,7 +127,7 @@ export const fetchUserPortfolio = createAsyncThunk(
           },
         };
   
-        const response = await axios.get(`${BASE_API}`, config);
+        const response = await apiClient.get(`${BASE_API}`, config);
 
         if (response.data?.portfolio?.collections) {
           dispatch(setPortfolio(response.data.portfolio.collections));
@@ -93,12 +143,12 @@ export const fetchUserPortfolio = createAsyncThunk(
   
   export const fetchPortfolioPreview = createAsyncThunk(
     "user/fetchPortfolioPreview",
-    async (username: string , { dispatch, rejectWithValue }) => {
+    async (username: string , { dispatch, rejectWithValue, signal }) => {
       try {
         // Construct the URL properly using the username parameter
-        const response = await axios.get(`${BASE_API}/profile/${username}`);
+        const response = await apiClient.get(`${BASE_API}/profile/${encodeURIComponent(username)}`, { signal });
 
-        dispatch(setPortfolio(response.data.portfolio.collections))
+        if (!signal.aborted) dispatch(setPortfolio(response.data.portfolio?.collections || []))
 
         return response.data; // Return the data on success
       } catch (error) {
@@ -107,12 +157,12 @@ export const fetchUserPortfolio = createAsyncThunk(
     }
   );
 
-  export const fetchProfileServices = createAsyncThunk(
-    "user/fetchProfileServices",
+  export const fetchPublicContactSettings = createAsyncThunk(
+    "user/fetchPublicContactSettings",
     async (username: string , { rejectWithValue }) => {
       try {
         // Construct the URL properly using the username parameter
-        const response = await axios.get(`${BASE_API}/services/${username}`);
+        const response = await apiClient.get(`${BASE_API}/contact-settings/${encodeURIComponent(username)}`);
 
         return response.data; // Return the data on success
       } catch (error) {
@@ -121,6 +171,19 @@ export const fetchUserPortfolio = createAsyncThunk(
         }
     }
   );
+
+export const submitPublicContactInquiry = async (username: string, inquiry: {
+  name: string;
+  email: string;
+  description: string;
+  service: string;
+}) => {
+  const { data } = await apiClient.post<{ message: string }>(
+    `${BASE_API}/public/contact/${encodeURIComponent(username)}`,
+    inquiry,
+  );
+  return data;
+};
 
 
 
@@ -136,7 +199,7 @@ export const fetchUserPortfolio = createAsyncThunk(
             },
             };
 
-        const response = await axios.post(`${BASE_API}/save-about`, {about},config);
+        const response = await apiClient.post(`${BASE_API}/save-about`, {about},config);
 
         return response.data
       
@@ -161,7 +224,7 @@ export const createPosition = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/add-position`, position,config);
+      const response = await apiClient.post(`${BASE_API}/add-position`, position,config);
 
       return response.data
     
@@ -186,7 +249,7 @@ export const deletePosition = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/delete-position?positionId=${positionId}`, null,config);
+      const response = await apiClient.post(`${BASE_API}/delete-position?positionId=${positionId}`, null,config);
 
       return response.data
     
@@ -210,7 +273,7 @@ export const updatePosition = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/edit-position?positionId=${positionId}`, position,config);
+      const response = await apiClient.post(`${BASE_API}/edit-position?positionId=${positionId}`, position,config);
 
       return response.data
     
@@ -235,7 +298,7 @@ export const createEducation = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/add-education`, education,config);
+      const response = await apiClient.post(`${BASE_API}/add-education`, education,config);
 
       return response.data
     
@@ -259,7 +322,7 @@ export const deleteEducation = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/delete-education?educationId=${educationId}`, null,config);
+      const response = await apiClient.post(`${BASE_API}/delete-education?educationId=${educationId}`, null,config);
 
       return response.data
     
@@ -283,7 +346,7 @@ export const updateEducation = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/edit-education?educationId=${educationId}`, education,config);
+      const response = await apiClient.post(`${BASE_API}/edit-education?educationId=${educationId}`, education,config);
 
       return response.data
     
@@ -308,7 +371,7 @@ export const createService = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/add-service`, service,config);
+      const response = await apiClient.post(`${BASE_API}/add-service`, service,config);
 
       return response.data
     
@@ -333,7 +396,7 @@ export const deleteService = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/delete-service?serviceId=${serviceId}`, null,config);
+      const response = await apiClient.post(`${BASE_API}/delete-service?serviceId=${serviceId}`, null,config);
 
       return response.data
     
@@ -357,7 +420,7 @@ export const updateService = createAsyncThunk(
           },
           };
 
-      const response = await axios.post(`${BASE_API}/edit-service?serviceId=${serviceId}`, service,config);
+      const response = await apiClient.post(`${BASE_API}/edit-service?serviceId=${serviceId}`, service,config);
 
       return response.data
     

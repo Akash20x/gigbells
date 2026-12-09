@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import CloseIcon from "../assets/file-remove.svg";
-import { deleteFromCloudinary, uploadToCloudinary } from "../services/cloudinary";
+import { deleteFromCloudinary, getCloudinaryPublicId, uploadToCloudinary } from "../services/cloudinary";
 
 interface FileData {
   name: string;
@@ -33,7 +33,7 @@ const UploadImages = ({ data, setData }: UploadImagesProps) => {
     setData(data.filter((_, i) => i !== index));
 
     const imgUrl = data[index].url 
-    const publicId = imgUrl?.split('/')?.slice(-2)?.join('/')?.split('.')[0];
+    const publicId = getCloudinaryPublicId(imgUrl);
 
     if(publicId){
       const deletionSuccess = await deleteFromCloudinary(publicId);

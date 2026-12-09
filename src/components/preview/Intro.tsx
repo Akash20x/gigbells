@@ -2,20 +2,13 @@ import { useEffect, useState } from "react"
 import { CiLocationOn } from "react-icons/ci";
 import { useSelector } from "react-redux";
 import { Link, useLocation, useParams } from "react-router-dom";
-import linkedin from '../../assets/linkedin.png';
-import twitter from '../../assets/twitter.png';
-import instagram from '../../assets/instagram.png';
+import SocialPlatformIcon from '../SocialPlatformIcon';
+import { socialPlatformLabel } from '../../misc/socialPlatforms';
 import defaultImg from "../../assets/default.svg"
 import downArrow from "../../assets/downarrow.svg"
 import { getSkillEmoji } from "../../misc";
 import { ProfileData, User } from "../../misc/types";
 
-const socialImages: { [key: string]: string } = {
-    linkedin,
-    instagram,
-    twitter,
-};
-  
 const Intro = () => {
 
     const state = useSelector((state: { user: User }) => state.user);
@@ -66,13 +59,12 @@ const Intro = () => {
   return (
     <>
         <div className="relative z-10 max-w-7xl mx-auto">
-            
-            {!token && <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-between mx-auto container md:px-40 text-sm font-semibold gap-2 lg:gap-10 py-6">
+            {!token && <div className="mx-auto flex w-full max-w-7xl items-center justify-start px-6 py-5 md:hidden">
                 <Link
                     to={`/${username}/contact`}
-                    className="get-in  text-white text-lg font-semibold px-8 rounded-full py-2"
+                    className="get-in rounded-full px-4 py-1.5 text-[15px] font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700"
                 >
-                    Get in touch!
+                    Get in touch
                 </Link>
             </div>}
             <div className="w-full">
@@ -127,14 +119,9 @@ const Intro = () => {
                             }  
 
                             <div className="flex items-center gap-2">
-                                {profileData?.social?.map((soc, index) => (
-                                    <div key={index}>
-                                        <a href={soc.link}
-                                            target="_blank" rel="noopener noreferrer">
-                                            <img src={socialImages[soc.platform!]} alt={soc.platform} />
-                                        </a>
-                                    </div>
-                                ))}
+                                {profileData?.social?.filter((soc) => soc.link).map((soc, index) => {
+                                    return <a key={`${soc.platform}-${index}`} href={soc.link} target="_blank" rel="noopener noreferrer" aria-label={socialPlatformLabel(soc.platform)} className="rounded-md text-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"><SocialPlatformIcon platform={soc.platform} className="h-6 w-6" /></a>;
+                                })}
                             </div>
                         </div>    
                     </div>
@@ -166,7 +153,7 @@ const Intro = () => {
                         to={`/${username}/contact`}
                         className="hidden lg:flex text-white text-center font-bold text-sm md:text-lg lg:text-2xl px-3 lg:px-8 py-1.5 md:px-2 lg:py-3 rounded-full get-in"
                     >
-                        Get in touch!
+                        Get in touch
                     </Link>
 
                 </div>

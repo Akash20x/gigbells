@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { updateProfile } from '../services/profileServices';
 import { useDispatch } from 'react-redux';
-import { removeProfileSkill, setProfileSkill } from '../redux/userSlice';
 import { ProfileData } from '../misc/types';
-import closeSvg from '../assets/close.svg'
+import { FiPlus, FiTrash2 } from 'react-icons/fi';
 import ToastNotification from './ToastNotification';
 import EditSkills from './EditSkills';
 import { isValidURL } from '../misc';
 import { AppDispatch } from '../redux/store';
+import { socialPlatforms } from '../misc/socialPlatforms';
 
 interface EditProfileProps {
   profile: ProfileData;
@@ -19,26 +19,42 @@ const EditProfile = ({ profile, setProfile, handleClose }: EditProfileProps) => 
 
   
   const dispatch = useDispatch<AppDispatch>();
+  const [isSaving, setIsSaving] = useState(false);
+  const [showSocialErrors, setShowSocialErrors] = useState(false);
+
+  const socialErrors = profile.social.map((item, index) => {
+    const hasContent = Boolean(item.platform || item.link.trim());
+    return {
+      platform: hasContent && !item.platform ? 'Choose a platform.'
+        : item.platform && profile.social.some((other, otherIndex) => otherIndex !== index && other.platform === item.platform) ? 'This platform is already added.' : '',
+      link: hasContent && !item.link.trim() ? 'Enter a URL.'
+        : item.link.trim() && !isValidURL(item.link.trim()) ? 'Enter a valid URL starting with https://.' : '',
+    };
+  });
+  const usedPlatforms = new Set(profile.social.map((item) => item.platform).filter(Boolean));
+  const canAddSocial = usedPlatforms.size < socialPlatforms.length && profile.social.length < socialPlatforms.length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const invalidSocial = profile.social.some(
-      (item: { link?: string }) => !isValidURL(item.link || '') && item.link !== ''
-    );
-    
-    if (invalidSocial) {
-      alert('Please enter valid social media links.');
+    setShowSocialErrors(true);
+    if (socialErrors.some((error) => error.platform || error.link)) {
+      document.getElementById('social-links-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
 
 
-    dispatch(updateProfile({...profile}))
-
-    ToastNotification("Profile Updated")       
-
-    handleClose();
+    setIsSaving(true);
+    try {
+      await dispatch(updateProfile({ ...profile, social: profile.social.filter((item) => item.platform && item.link.trim()).map((item) => ({ ...item, link: item.link.trim() })) })).unwrap();
+      ToastNotification("Profile Updated");
+      handleClose();
+    } catch (error) {
+      ToastNotification(typeof error === 'string' ? error : 'Could not update your profile.');
+    } finally {
+      setIsSaving(false);
+    }
 
   };
 
@@ -101,8 +117,8 @@ const EditProfile = ({ profile, setProfile, handleClose }: EditProfileProps) => 
        
               <EditSkills
                 skillsData = {profile?.skills}
-                setSkillAction={setProfileSkill} 
-                removeSkillAction={removeProfileSkill} 
+                onAddSkill={(skill) => setProfile((current) => ({ ...current, skills: [...current.skills, skill] }))}
+                onRemoveSkill={(skill) => setProfile((current) => ({ ...current, skills: current.skills.filter((item) => item !== skill) }))}
               />
 
               <div className="w-full border-2 rounded-2xl px-4 sm:px-6 py-2 sm:py-3 flex flex-col focus-within:border-black">
@@ -125,63 +141,81 @@ const EditProfile = ({ profile, setProfile, handleClose }: EditProfileProps) => 
                   readOnly
                 />
               </div>
-              <div className="w-full border-2 rounded-2xl px-4 sm:px-6 py-2 sm:py-3 flex flex-col overflow-hidden">
-                <label className="text-sm" htmlFor="social">Social</label>
+              <section aria-labelledby="social-links-heading" className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6">
+                <div className="mb-5">
+                  <h2 id="social-links-heading" className="text-lg font-semibold text-slate-900">Social links</h2>
+                  <p className="mt-1 text-sm text-slate-600">Help visitors find your work elsewhere. Add each platform once.</p>
+                </div>
+                <div className="space-y-3">
                 {profile?.social?.map((socialItem, index) => (
-                  <div key={index} className="flex gap-2 mb-2 w-full py-2">
+                  <div key={index} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <div className="grid gap-3 sm:grid-cols-[minmax(10rem,13rem)_minmax(0,1fr)_2.5rem] sm:items-start">
+                    <div>
+                    <label htmlFor={`social-platform-${index}`} className="mb-1 block text-xs font-semibold text-slate-600">Platform</label>
                     <select
-                      className="flex-1 sm:max-w-48 border rounded-md sm:text-md border-gray-400"
+                      id={`social-platform-${index}`}
+                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                       value={socialItem.platform}
                       onChange={(e) => handleSocialChange(index, 'platform', e.target.value)}
+                      aria-invalid={showSocialErrors && Boolean(socialErrors[index].platform)}
                     >
                       <option value="">Select platform</option>
-                      <option value="linkedin">LinkedIn</option>
-                      <option value="instagram">Instagram</option>
-                      <option value="twitter">Twitter</option>
+                      {socialItem.platform && !socialPlatforms.some((platform) => platform.value === socialItem.platform) && <option value={socialItem.platform}>{socialItem.platform}</option>}
+                      {socialPlatforms.map((platform) => <option key={platform.value} value={platform.value} disabled={platform.value !== socialItem.platform && usedPlatforms.has(platform.value)}>{platform.label}</option>)}
                     </select>
-                    <div className='flex w-full '>
+                    {showSocialErrors && socialErrors[index].platform && <p className="mt-1 text-xs text-red-600">{socialErrors[index].platform}</p>}
+                    </div>
+                    <div className="min-w-0">
+                      <label htmlFor={`social-link-${index}`} className="mb-1 block text-xs font-semibold text-slate-600">Profile URL</label>
                       <input
-                        className="min-w-20 w-full sm:text-md px-2  rounded-md "
-                        type="text"
-                        placeholder="Link"
+                        id={`social-link-${index}`}
+                        className="h-11 w-full min-w-0 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                        type="url"
+                        placeholder="https://example.com/your-profile"
                         value={socialItem.link}
                         onChange={(e) => handleSocialChange(index, 'link', e.target.value)}
+                        aria-invalid={showSocialErrors && Boolean(socialErrors[index].link)}
                       />
-                        <button
+                      {showSocialErrors && socialErrors[index].link && <p className="mt-1 text-xs text-red-600">{socialErrors[index].link}</p>}
+                    </div>
+                        <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 sm:mt-5" aria-label={`Remove social link ${index + 1}`}
                         onClick={() => setProfile(prevProfile => ({
                           ...prevProfile,
                           social: prevProfile.social.filter((_, i) => i !== index),
                         }))}
                       >
-                        <img src={closeSvg} className="h-6 w-6" />
+                        <FiTrash2 aria-hidden="true" className="h-5 w-5" />
                         </button>
-                      
-                      
-                    </div>  
+                    </div>
                   </div>
                 ))}
+                </div>
+                {canAddSocial ? (
                 <button
                   type="button"
-                  className="mt-2 w-full py-2 bg-blue-400 text-white font-semibold md:w-[14rem] rounded-md"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg border border-blue-300 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
                   onClick={() => setProfile(prevProfile => ({
                     ...prevProfile,
                     social: [...prevProfile.social, { platform: '', link: '' }],
                   }))}
                 >
-                  Add Social Link
+                  <FiPlus aria-hidden="true" /> Add link
                 </button>
-              </div>
+                ) : <p className="mt-4 text-sm text-slate-500">All available platform slots are in use.</p>}
+              </section>
             </form>
             <div className='flex items-center gap-4 mt-8'>
               <button
                 className="py-2 px-5 font-semibold bg-gray-800 text-white rounded-full"
                 onClick={handleSubmit}
+                disabled={isSaving}
               >
-                Save Changes
+                {isSaving ? 'Saving…' : 'Save Changes'}
               </button>
               <button
                 className="py-2 px-5 font-semibold bg-gray-500 text-white rounded-full"
                 onClick={handleClose}
+                disabled={isSaving}
               >
                 Cancel
               </button>

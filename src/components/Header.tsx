@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { logOut } from "../redux/userSlice";
 import { User } from "../misc/types";
-import { fetchUserInfo } from "../services/authServices";
 import { AppDispatch } from "../redux/store";
 import { resetPortfolio } from "../redux/portfolioSlice";
 
@@ -22,18 +21,10 @@ const Header = () => {
     };
 
     useEffect(() => {
-    if (token && !profile?.userName) {
-        dispatch(fetchUserInfo());
-    }
-    }, [dispatch, token, profile?.userName]);
-  
-  
-    useEffect(() => {
       if (error === "Token Expired" || error === "Invalid token") {
           dispatch(logOut());
       }
     }, [error, dispatch]);
-  
 
     const [isVisible, setIsVisible] = useState(true);
 
@@ -52,6 +43,11 @@ const Header = () => {
         `/${profile?.userName}/services`,
         `/${profile?.userName}/contact`
     ];
+    const isPublicPortfolio = validPaths.includes(location.pathname);
+    const isContactPage = location.pathname.endsWith("/contact");
+    const contactPath = isPublicPortfolio
+        ? `/${encodeURIComponent(profile?.userName || "")}/contact`
+        : "/dashboard/contact";
     
 
     return (
@@ -60,17 +56,24 @@ const Header = () => {
                 <div className="w-full md:pb-0 pb-8 z-0">
                     <header className="relative inset-x-0 top-0">
                         <div className="relative flex md:hidden py-4 w-full"></div>
-                        <nav className="fixed md:relative w-full top-0 flex items-center justify-between py-6 px-6 max-w-5xl mx-auto">
-                            <h2 className="text-2xl font-semibold"></h2>
+                        <nav className={`fixed md:relative w-full top-0 flex items-center ${isContactPage ? "justify-end" : "justify-between"} py-6 px-6 max-w-5xl mx-auto md:justify-end`}>
+                            {!isContactPage && isVisible && (
+                                <Link
+                                    to={contactPath}
+                                    className="get-in rounded-full px-4 py-1.5 text-[15px] font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 md:hidden"
+                                >
+                                    Get in touch
+                                </Link>
+                            )}
                             <div className="hidden md:flex md:flex-1 md:gap-x-8 md:justify-end">
-                                {validPaths.includes(location.pathname) ? (
+                                {isPublicPortfolio ? (
                                     <Link to="/dashboard" className="text-sm font-semibold leading-6 text-gray-900">
                                         My Profile
                                     </Link>
                                 ) : (
-                                    <Link to={`/${profile?.userName}`} className="text-sm font-semibold leading-6 text-gray-900">
+                                    <a href={`/${profile?.userName}`} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold leading-6 text-gray-900">
                                         Preview Profile
-                                    </Link>
+                                    </a>
                                 )}
                                 <span
                                     className="text-sm font-semibold leading-6 text-gray-900 cursor-pointer"
@@ -120,12 +123,14 @@ const Header = () => {
                                                     My Profile
                                                 </Link>
                                             ) : (
-                                                <Link
-                                                    to={`/${profile?.userName}`}
+                                                <a
+                                                    href={`/${profile?.userName}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
                                                     className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                                                 >
                                                     Preview Profile
-                                                </Link>
+                                                </a>
                                             )}
                                             <span
                                                 className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
@@ -140,6 +145,9 @@ const Header = () => {
                         </div>
                     </header>
                 </div>
+            )}
+            {!token && !location.pathname.startsWith("/dashboard") && (
+                <div className="hidden h-[72px] md:block" aria-hidden="true" />
             )}
         </>
     );

@@ -1,12 +1,22 @@
 import LinearProgress from '@mui/material/LinearProgress';
 import { Box } from "@mui/material";
+import { portfolioLoadingBackground } from '../../config/publicPortfolioLoading';
 
 
-const Loading = () => {
+interface LoadingProps {
+  backgroundColor?: string;
+}
+
+function defaultLoadingBackground() {
+  return portfolioLoadingBackground(document.documentElement.dataset.portfolioDesign);
+}
+
+const Loading = ({ backgroundColor }: LoadingProps) => {
+  const resolvedBackground = backgroundColor ?? defaultLoadingBackground();
   return (
-    <Box sx={{ width: '100%', position: 'fixed', top: 0, left: 0, zIndex: 100 }}>
-    <LinearProgress />
-  </Box>
+    <Box aria-busy="true" aria-label="Loading" sx={{ position: 'fixed', inset: 0, zIndex: 100, backgroundColor: resolvedBackground }}>
+      <LinearProgress />
+    </Box>
   )
 }
 

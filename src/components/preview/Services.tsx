@@ -1,9 +1,10 @@
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { setPreviewServiceModal, setUpdateService } from "../../redux/userSlice";
-import ServiceInfo from "../ServiceInfo";
+import ServiceInfo from "../services/ServiceInfo";
 import { AppDispatch } from "../../redux/store";
 import { Service, User } from "../../misc/types";
+import { formatServicePrice } from "../../misc/servicePricing";
 
 const Services = () => {
 
@@ -43,7 +44,7 @@ const Services = () => {
                                     {service.feeType === 'Fixed fee' ? 'Starting at' : ''}
                                 </div>
                                 <div className="text-2xl">
-                                    {service.feeType === 'Fixed fee' ? `${service.fixedCost.currency === 'INR' ? '₹' : '$'}${service.fixedCost.cost}/${service.fixedCost.durationType}` : 'Contact for pricing'}
+                                    {service.feeType === 'Fixed fee' ? formatServicePrice(service) : 'Contact for pricing'}
                                 </div>
                             </div>
                             <div className="flex flex-wrap gap-1 mt-4">
