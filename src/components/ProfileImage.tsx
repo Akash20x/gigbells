@@ -1,11 +1,100 @@
-import {  useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import defaultImg from "../assets/default.svg";
 import { AppDispatch } from "../redux/store";
 import { useDispatch, useSelector } from "react-redux";
-import { ProfileData, User } from "../misc/types";
+import Cropper, { Area } from "react-easy-crop";
+import { User } from "../misc/types";
 import { editProfileImage } from "../services/profileServices";
+import { getCloudinaryPublicId } from "../services/cloudinary";
 
-const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
+const OUTPUT_SIZE = 512;
+
+const CropPhotoModal = ({ src, onClose, onSave }: { src: string; onClose: () => void; onSave: (file: File) => Promise<void> }) => {
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [isSaving, setIsSaving] = useState(false);
+    const [zoom, setZoom] = useState(1);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+
+    useEffect(() => {
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, []);
+
+    const save = async () => {
+        setIsSaving(true);
+        try {
+            const image = new Image();
+            image.crossOrigin = "anonymous";
+            await new Promise<void>((resolve, reject) => {
+                image.onload = () => resolve();
+                image.onerror = () => reject(new Error("Unable to load image"));
+                image.src = src;
+            });
+            const canvas = document.createElement("canvas");
+            canvas.width = OUTPUT_SIZE;
+            canvas.height = OUTPUT_SIZE;
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Canvas is unavailable");
+            if (!croppedAreaPixels) throw new Error("Crop selection is unavailable");
+            context.drawImage(image, croppedAreaPixels.x, croppedAreaPixels.y, croppedAreaPixels.width, croppedAreaPixels.height, 0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+            const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+            if (!blob) throw new Error("Unable to create cropped image");
+            await onSave(new File([blob], "profile-photo.jpg", { type: "image/jpeg" }));
+            onClose();
+        } catch (error) {
+            console.error("Unable to save crop:", error);
+            alert("The crop could not be saved. Please try again.");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return createPortal(
+        <div className="fixed inset-0 z-[9999] overflow-y-auto overscroll-contain bg-slate-500/25" role="dialog" aria-modal="true" aria-labelledby="crop-profile-photo-title">
+            <div className="flex min-h-full items-center justify-center p-4 sm:p-8">
+                <div className="relative w-full max-w-6xl rounded-xl bg-white px-8 py-10 shadow-2xl sm:px-16 sm:py-12">
+                <button type="button" className="absolute right-8 top-8 text-2xl leading-none text-slate-400 hover:text-slate-700" aria-label="Close crop photo dialog" onClick={onClose}>×</button>
+                <h2 id="crop-profile-photo-title" className="text-center text-2xl font-bold text-slate-700">Crop profile photo</h2>
+                <div className="relative mx-auto mt-12 h-[32rem] w-[32rem] overflow-hidden bg-[repeating-conic-gradient(#9ca3af_0%_25%,#e5e7eb_0%_50%)] bg-[length:16px_16px]">
+                    <Cropper
+                        image={src}
+                        crop={crop}
+                        onCropChange={setCrop}
+                        onCropComplete={(_, pixels) => setCroppedAreaPixels(pixels)}
+                        aspect={1}
+                        cropShape="round"
+                        cropSize={{ width: 340, height: 340 }}
+                        objectFit="contain"
+                        showGrid={false}
+                        restrictPosition
+                        zoom={zoom}
+                        minZoom={1}
+                        maxZoom={3}
+                        zoomWithScroll={false}
+                        mediaProps={{ crossOrigin: "anonymous", alt: "Reposition profile photo" }}
+                        style={{
+                            containerStyle: { background: "transparent" },
+                            cropAreaStyle: { border: "1px solid #38bdf8", color: "rgba(15, 23, 42, 0.52)" },
+                        }}
+                    />
+                </div>
+                <label className="mx-auto mt-4 flex w-full max-w-sm items-center gap-3 text-sm font-medium text-slate-600">
+                    Zoom
+                    <input className="w-full accent-slate-600" type="range" min="1" max="3" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} />
+                </label>
+                <button type="button" className="mt-4 w-full rounded-full bg-slate-600 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700 disabled:cursor-wait disabled:opacity-70" onClick={() => void save()} disabled={isSaving}>{isSaving ? "Saving…" : "Save"}</button>
+                </div>
+            </div>
+        </div>,
+        document.body,
+    );
+};
+
+const ProfileImage = () => {
 
     const dispatch = useDispatch<AppDispatch>();
 
@@ -13,6 +102,9 @@ const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
     const { profileImage } = state; 
 
     const [previewSrc, setPreviewSrc] = useState<string | null>(profileImage || null);
+    const [isUploading, setIsUploading] = useState(false);
+    const [isRemoving, setIsRemoving] = useState(false);
+    const [cropSrc, setCropSrc] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -21,10 +113,13 @@ const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
     
 
     const processFile = async (file: File) => {
+        setIsUploading(true);
         try {
-                dispatch(editProfileImage({ image: file, userName: profileData.userName }));
+                await dispatch(editProfileImage({ image: file })).unwrap();
         } catch (error) {
             console.error("Error processing file:", error);
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -46,13 +141,17 @@ const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
     };
 
     const handleRemovePhoto = async () => {
-        const publicId = previewSrc?.split('/')?.slice(-2)?.join('/')?.split('.')[0];
-        setPreviewSrc(null);
-        fileInputRef.current && (fileInputRef.current.value = "");
+        const publicId = getCloudinaryPublicId(previewSrc);
+        if (!publicId) return;
 
-        if(publicId){
-            dispatch(editProfileImage({ image: null, userName: profileData.userName, imageId: publicId }));
-
+        setIsRemoving(true);
+        try {
+            await dispatch(editProfileImage({ image: null, imageId: publicId })).unwrap();
+            fileInputRef.current && (fileInputRef.current.value = "");
+        } catch (error) {
+            console.error("Error removing profile photo:", error);
+        } finally {
+            setIsRemoving(false);
         }
 
     };
@@ -63,7 +162,7 @@ const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
             <div className="w-full md:w-60">
                 <div className="flex items-center flex-col">
                     <div
-                        className="flex justify-center items-center w-36 h-36 sm:w-52 sm:h-52 bg-gray-200 aspect-square rounded-full overflow-hidden"
+                        className="relative flex justify-center items-center w-36 h-36 sm:w-52 sm:h-52 bg-gray-200 aspect-square rounded-full overflow-hidden"
                         onDrop={handleDrop}
                         onDragOver={(e) => e.preventDefault()}
                         onClick={handleClick}
@@ -84,6 +183,12 @@ const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
                                 </>
                             )}
                         </div>
+                        {isUploading && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#f8ebfe]/95 text-center text-xs font-semibold text-slate-700" aria-live="polite">
+                                <span className="h-8 w-8 animate-spin rounded-full border-4 border-slate-400/35 border-t-slate-600" aria-hidden="true" />
+                                Uploading photo…
+                            </div>
+                        )}
                     </div>
                     {!previewSrc && 
                     <input
@@ -97,10 +202,21 @@ const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
                     />
                     }
                     {previewSrc && (
-                        <div className="mt-2">
+                        <div className="mt-3 flex flex-nowrap justify-center gap-2">
                             <button
-                                className="rounded bg-white w-full px-2 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 inline-flex items-center gap-1"
-                                onClick={handleRemovePhoto}
+                                type="button"
+                                className="shrink-0 rounded bg-white px-1.5 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 inline-flex items-center gap-1"
+                                onClick={() => setCropSrc(previewSrc)}
+                                disabled={isUploading || isRemoving}
+                            >
+                                <span aria-hidden="true">▣</span>
+                                <span className="text-nowrap">Crop Photo</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="shrink-0 rounded bg-white px-1.5 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 inline-flex items-center gap-1"
+                                onClick={() => void handleRemovePhoto()}
+                                disabled={isUploading || isRemoving}
                             >
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -123,6 +239,7 @@ const ProfileImage = ({ profileData }: { profileData: ProfileData }) => {
                     )}
                 </div>
             </div>
+            {cropSrc && <CropPhotoModal src={cropSrc} onClose={() => setCropSrc(null)} onSave={processFile} />}
         </div>
         );
 };

@@ -1,6 +1,16 @@
-import axios from "axios";
+import apiClient from "./apiClient";
+import { backendApiUrl } from "../config/environment";
 
-const BASE_API = `${import.meta.env.PORTAL_BACKEND_API_URL}/api`
+const BASE_API = `${backendApiUrl}/api`
+
+export const getCloudinaryPublicId = (url?: string | null) => {
+    if (!url) return null;
+
+    const uploadPath = url.split('/upload/')[1];
+    if (!uploadPath) return null;
+
+    return uploadPath.replace(/^v\d+\//, '').replace(/\.[^/.]+$/, '');
+};
 
 export const uploadToCloudinary = async (file: File) => {
     
@@ -8,7 +18,7 @@ export const uploadToCloudinary = async (file: File) => {
     formData.append("image", file);
 
     try {
-        const response = await axios.post(`${BASE_API}/upload-image`, formData,
+        const response = await apiClient.post(`${BASE_API}/upload-image`, formData,
             {
                 headers: { 
                     "Content-Type": "multipart/form-data",
@@ -30,7 +40,7 @@ export const deleteFromCloudinary = async (publicId: string) => {
     
     try {
 
-        const response = await axios.post(`${BASE_API}/delete-image`, { public_id: publicId }, {
+        const response = await apiClient.post(`${BASE_API}/delete-image`, { public_id: publicId }, {
             headers: { 
                 Authorization: "Bearer " + localStorage.getItem("token"),
              },

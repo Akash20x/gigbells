@@ -19,6 +19,197 @@ body{
   background-repeat: no-repeat;
 }
 
+/* Authenticated owner actions are kept outside each portfolio's public navigation. */
+.preview-owner-controls {
+  position: relative;
+  z-index: 8;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.preview-owner-controls__desktop {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.preview-owner-controls__desktop a,
+.preview-owner-controls__desktop button {
+  border-radius: .5rem;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.preview-owner-controls__desktop button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  border-left: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.preview-owner-controls__mobile {
+  display: none;
+  position: relative;
+}
+
+.preview-owner-controls__mobile summary {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.preview-owner-controls__mobile summary::-webkit-details-marker { display: none; }
+.preview-owner-controls__mobile summary svg { width: 1.1rem; height: 1.1rem; }
+
+.preview-owner-controls__mobile > div {
+  position: absolute;
+  top: calc(100% + .5rem);
+  right: 0;
+  display: grid;
+  min-width: 8.75rem;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  border-radius: .75rem;
+  background: inherit;
+  box-shadow: 0 .75rem 1.5rem rgba(15, 23, 42, .16);
+}
+
+.preview-owner-controls__mobile :is(a, button) {
+  padding: .7rem .85rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preview-owner-controls__mobile :is(a, button):hover { background: rgba(127, 127, 127, .1); }
+
+.preview-owner-controls--midnight { color: var(--td-muted); }
+.preview-owner-controls--midnight .preview-owner-controls__desktop {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(73, 217, 247, .24);
+  border-radius: 999px;
+  background: rgba(8, 14, 31, .72);
+}
+.preview-owner-controls--midnight .preview-owner-controls__desktop :is(a, button) {
+  padding: 7px 10px;
+  border-radius: 999px;
+}
+.preview-owner-controls--midnight .preview-owner-controls__desktop :is(a, button):hover {
+  background: rgba(73, 217, 247, .12);
+  color: var(--td-text);
+}
+.preview-owner-controls--midnight .preview-owner-controls__mobile > div { background: var(--td-surface); }
+
+.preview-owner-controls--studio { color: #36365a; }
+.preview-owner-controls--studio .preview-owner-controls__desktop {
+  position: relative;
+  gap: .35rem;
+  padding-left: .95rem;
+}
+.preview-owner-controls--studio .preview-owner-controls__desktop::before {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1.4rem;
+  background: #d7d6e8;
+  content: "";
+}
+.preview-owner-controls--studio .preview-owner-controls__desktop a {
+  padding: .52rem .8rem;
+  border: 1px solid #d8dff6;
+  border-radius: 999px;
+  background: #f2f5ff;
+  color: #3f4f8d;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .9);
+}
+.preview-owner-controls--studio .preview-owner-controls__desktop a:hover {
+  border-color: #aebbe9;
+  background: #e6ecff;
+  color: #293a78;
+  transform: translateY(-1px);
+}
+.preview-owner-controls--studio .preview-owner-controls__desktop button {
+  padding: .52rem .45rem;
+  color: #62637c;
+}
+.preview-owner-controls--studio .preview-owner-controls__desktop button:hover {
+  color: #bf3154;
+  background: #fff0f2;
+}
+.preview-owner-controls--studio .preview-owner-controls__mobile > div { background: #ffffff; }
+
+.preview-owner-controls--spark { color: var(--spark-ink); }
+.preview-owner-controls--spark .preview-owner-controls__desktop {
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .015em;
+  text-transform: uppercase;
+}
+.preview-owner-controls--spark .preview-owner-controls__desktop :is(a, button) {
+  padding: .38rem .55rem;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .015em;
+  text-transform: uppercase;
+}
+.preview-owner-controls--spark .preview-owner-controls__desktop :is(a, button):hover { color: #8557ba; transform: translateY(-1px); }
+.preview-owner-controls--spark .preview-owner-controls__mobile :is(a, button) {
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .015em;
+  text-transform: uppercase;
+}
+.preview-owner-controls--spark .preview-owner-controls__mobile > div { background: var(--spark-paper); }
+
+.preview-owner-controls--notebook { color: var(--nb-muted); }
+.preview-owner-controls--notebook .preview-owner-controls__desktop {
+  gap: .7rem;
+  font-size: .82rem;
+  font-weight: 500;
+}
+.preview-owner-controls--notebook .preview-owner-controls__desktop :is(a, button) {
+  padding: .25rem 0;
+  color: inherit;
+}
+.preview-owner-controls--notebook .preview-owner-controls__desktop button {
+  position: relative;
+  padding-left: .7rem;
+}
+.preview-owner-controls--notebook .preview-owner-controls__desktop button::before {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 1rem;
+  background: var(--nb-line);
+  content: "";
+  transform: translateY(-50%);
+}
+.preview-owner-controls--notebook .preview-owner-controls__desktop :is(a, button):hover { color: #8b66b5; }
+.preview-owner-controls--notebook .preview-owner-controls__mobile > div { background: var(--nb-paper); }
+
+@media (max-width: 650px) {
+  .preview-owner-controls__desktop { display: none; }
+  .preview-owner-controls__mobile { display: block; }
+}
+
 
 
 .app-container {

@@ -4,12 +4,14 @@ import { AppDispatch } from '../redux/store';
 import { builderData } from '../misc/constant';
 
 interface EditSkillsProps {
-  setSkillAction: (payload: { skill: string }) => { type: string; payload: { skill: string } };
-  removeSkillAction: (payload: { skill: string }) => { type: string; payload: { skill: string } };
+  setSkillAction?: (payload: { skill: string }) => { type: string; payload: { skill: string } };
+  removeSkillAction?: (payload: { skill: string }) => { type: string; payload: { skill: string } };
+  onAddSkill?: (skill: string) => void;
+  onRemoveSkill?: (skill: string) => void;
   skillsData: string[]; 
 }
 
-const EditSkills = ({ setSkillAction, removeSkillAction, skillsData }: EditSkillsProps) => {  
+const EditSkills = ({ setSkillAction, removeSkillAction, onAddSkill, onRemoveSkill, skillsData }: EditSkillsProps) => {
   
   const dispatch = useDispatch<AppDispatch>();
 
@@ -42,7 +44,8 @@ const EditSkills = ({ setSkillAction, removeSkillAction, skillsData }: EditSkill
 
   const handleAddSkill = (skill: string) => {
     if (skill && !skillsData?.includes(skill)) {      
-      dispatch(setSkillAction({ skill }));
+      if (onAddSkill) onAddSkill(skill);
+      else if (setSkillAction) dispatch(setSkillAction({ skill }));
       setNewSkill('');
       setShowDropdown(false);
       setAllSkills(prev => prev.filter(s => s !== skill));
@@ -51,7 +54,8 @@ const EditSkills = ({ setSkillAction, removeSkillAction, skillsData }: EditSkill
   };
 
   const handleRemoveSkill = (skill: string) => {
-    dispatch(removeSkillAction({ skill }));
+    if (onRemoveSkill) onRemoveSkill(skill);
+    else if (removeSkillAction) dispatch(removeSkillAction({ skill }));
     setAllSkills(prev => prev.filter(s => s !== skill));
     setFilteredSkills(prev => [...prev, skill].filter(s => s.toLowerCase().includes(newSkill.toLowerCase())));
   };

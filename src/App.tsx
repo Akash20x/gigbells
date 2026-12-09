@@ -1,19 +1,22 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import SignIn from "./components/SignIn";
-import SignUp from "./components/SignUp";
-import Dashboard from "./components/Dashboard";
+import { lazy, Suspense } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import Preview from "./components/preview/Preview";
-import Portfolio from "./components/preview/Portfolio";
-import About from "./components/preview/About";
-import Services from "./components/preview/Services";
-import ProfileContact from "./components/ProfileContact";
-import ProfilePortfolio from "./components/ProfilePortfolio";
-import ProfileAbout from "./components/ProfileAbout";
-import ProfileServices from "./components/ProfileServices";
-import Contact from "./components/preview/Contact";
 import MainContainer from "./components/MainContainer";
+import Loading from "./components/Loading";
 
+const SignIn = lazy(() => import("./components/auth/SignIn"));
+const LandingPage = lazy(() => import("./components/landing/LandingPage"));
+const SignUp = lazy(() => import("./components/auth/SignUp"));
+const Dashboard = lazy(() => import("./components/Dashboard"));
+const Preview = lazy(() => import("./components/preview/Preview"));
+const Portfolio = lazy(() => import("./components/preview/Portfolio"));
+const About = lazy(() => import("./components/preview/About"));
+const Services = lazy(() => import("./components/preview/Services"));
+const Contact = lazy(() => import("./components/preview/Contact"));
+const ProfileContact = lazy(() => import("./components/ProfileContact"));
+const ProfilePortfolio = lazy(() => import("./components/portfolio/ProfilePortfolio"));
+const ProfileAbout = lazy(() => import("./components/ProfileAbout"));
+const ProfileServices = lazy(() => import("./components/services/ProfileServices"));
 
 function App() {
   return (
@@ -28,10 +31,10 @@ function App() {
         }}
       />
       <Router>
+        <Suspense fallback={<Loading />}>
         <Routes>
+          <Route path='/' element={<LandingPage />} />
           <Route element={<MainContainer />}>
-
-            <Route path='/' element={<Navigate to={"dashboard"} />} />
        
             <Route path='/dashboard' element={<Dashboard />}>
               <Route index element={<ProfilePortfolio />} />
@@ -55,6 +58,7 @@ function App() {
 
 
         </Routes>
+        </Suspense>
       </Router>
     </div>
   );

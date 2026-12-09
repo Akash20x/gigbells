@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { createCard, createCollection, deleteCard, deleteCollection, editCollection, updateCard } from '../services/portfolioServices';
+import { createCard, createCollection, deleteCard, deleteCollection, editCollection, reorderCollections, updateCard, updateCollectionVisibility } from '../services/portfolioServices';
 import { AxiosErrorResponse, Portfolio } from '../misc/types';
 
 const initialState : Portfolio = {
@@ -19,6 +19,7 @@ const initialState : Portfolio = {
         body: 'say more',
         url: '',
         image: '',
+        mediaKind: undefined,
         isSubPage: false,
         subPage: {
             description: '',
@@ -43,7 +44,7 @@ const portfolioSlice = createSlice({
             state.newCollectionName = action?.payload
         },
         saveNewCollection(state, action){
-            state.collections.push({ name: action.payload.newCollectionName, cards: [] });
+            state.collections.push({ name: action.payload, cards: [] });
         },
         setPortfolio(state, action){
             state.collections = action?.payload
@@ -105,6 +106,7 @@ const portfolioSlice = createSlice({
                 body: 'say more',
                 url: '',
                 image: '',
+                mediaKind: undefined,
                 isSubPage: false,
                 subPage: {
                     description: '',
@@ -184,6 +186,7 @@ const portfolioSlice = createSlice({
                 body,
                 url,
                 image,
+                mediaKind,
                 isSubPage,
                 subPage
             } = action.payload;
@@ -198,6 +201,7 @@ const portfolioSlice = createSlice({
                 body,
                 url,
                 image,
+                mediaKind,
                 isSubPage,
                 subPage
             };
@@ -230,6 +234,25 @@ const portfolioSlice = createSlice({
         })
         builder.addCase(editCollection.rejected, (state, action) => {  
             state.error = (action.payload as AxiosErrorResponse).message
+        })
+        builder.addCase(updateCollectionVisibility.fulfilled, (state, action) => {
+            state.error = null;
+            state.collections = action.payload.portfolio;
+        })
+        builder.addCase(updateCollectionVisibility.rejected, (state, action) => {
+            state.error = (action.payload as AxiosErrorResponse).message;
+        })
+        builder.addCase(reorderCollections.pending, (state) => {
+            state.loading = true;
+            state.error = null;
+        })
+        builder.addCase(reorderCollections.fulfilled, (state, action) => {
+            state.loading = false;
+            state.collections = action.payload.portfolio;
+        })
+        builder.addCase(reorderCollections.rejected, (state, action) => {
+            state.loading = false;
+            state.error = (action.payload as AxiosErrorResponse).message;
         })
         builder.addCase(createCard.fulfilled, (state, action) => {  
             state.error = null

@@ -1,5 +1,7 @@
 import { emojiMap } from "./constant";
 import { AxiosError } from "axios";
+import { createElement, type ReactNode } from "react";
+import { SiClaude, SiOpenai } from "react-icons/si";
 
 
 export function getRGBA(color: string, opacity: number) {
@@ -15,13 +17,63 @@ export function getRGBA(color: string, opacity: number) {
     const { r, g, b } = hexToRGB(color);
     return `rgba(${r}, ${g}, ${b}, ${opacity / 100})`; // Convert opacity to a 0-1 scale
 }
+
+export type CardMediaKind = 'image' | 'gif';
+
+// Cards saved before mediaKind was introduced are identified from their URL.
+export const getCardMediaKind = (image?: string, mediaKind?: CardMediaKind): CardMediaKind | null => {
+  if (!image) return null;
+  if (mediaKind === 'image' || mediaKind === 'gif') return mediaKind;
+  return /\.gif(?:$|[?#])/i.test(image) ? 'gif' : 'image';
+};
+
+export const hasCardMediaForStyle = (
+  image: string | undefined,
+  mediaKind: CardMediaKind | undefined,
+  style: 'text' | 'image' | 'text_image' | 'gif',
+) => {
+  if (style === 'text' || !image) return false;
+  const expectedKind: CardMediaKind = style === 'gif' ? 'gif' : 'image';
+  return getCardMediaKind(image, mediaKind) === expectedKind;
+};
   
 
 
 
 
-export const getSkillEmoji = (skill: string) => {
+const brandedSkillIcons = {
+  chatgpt: SiOpenai,
+  codex: SiOpenai,
+  claude: SiClaude,
+  "claude code": SiClaude,
+};
+
+export const getSkillEmoji = (skill: string): ReactNode => {
   const lowerSkill = skill.toLowerCase();
+
+  if (lowerSkill === "grok") {
+    return createElement(
+      "span",
+      {
+        "aria-hidden": true,
+        className: "relative -top-[2px] inline-block h-[1em] w-[1em] shrink-0 overflow-hidden align-middle",
+      },
+      createElement("img", {
+        src: "https://upload.wikimedia.org/wikipedia/commons/f/f7/Grok-feb-2025-logo.svg",
+        alt: "",
+        className: "block h-full max-w-none",
+      }),
+    );
+  }
+
+  const BrandIcon = brandedSkillIcons[lowerSkill as keyof typeof brandedSkillIcons];
+
+  if (BrandIcon) {
+    return createElement(BrandIcon, {
+      "aria-hidden": true,
+      className: "relative -top-[2px] inline-block h-[1em] w-[1em] shrink-0 align-middle",
+    });
+  }
 
   if (emojiMap[lowerSkill as keyof typeof emojiMap]) {
     return emojiMap[lowerSkill as keyof typeof emojiMap];
