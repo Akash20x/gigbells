@@ -11,8 +11,9 @@ const Header = () => {
     const location = useLocation();
     const dispatch = useDispatch<AppDispatch>();
     const state = useSelector((state: { user: User }) => state.user);
-    const { profile, token, error } = state;
+    const { token, error, ownerUserName } = state;
     const navigate = useNavigate();
+    const signedInUserName = ownerUserName;
 
     const handleLogout = () => {
         dispatch(logOut());
@@ -38,15 +39,18 @@ const Header = () => {
     }, []);
 
     const validPaths = [
-        `/${profile?.userName}`,
-        `/${profile?.userName}/about`,
-        `/${profile?.userName}/services`,
-        `/${profile?.userName}/contact`
+        `/${signedInUserName}`,
+        `/${signedInUserName}/about`,
+        `/${signedInUserName}/services`,
+        `/${signedInUserName}/contact`
     ];
     const isPublicPortfolio = validPaths.includes(location.pathname);
+    const isAnyPublicPortfolio = !location.pathname.startsWith("/dashboard")
+        && /^\/[^/]+(?:\/(?:about|services|contact))?$/.test(location.pathname);
+    const showOwnerControls = !isAnyPublicPortfolio || isPublicPortfolio;
     const isContactPage = location.pathname.endsWith("/contact");
     const contactPath = isPublicPortfolio
-        ? `/${encodeURIComponent(profile?.userName || "")}/contact`
+        ? `/${encodeURIComponent(signedInUserName || "")}/contact`
         : "/dashboard/contact";
     
 
@@ -65,13 +69,13 @@ const Header = () => {
                                     Get in touch
                                 </Link>
                             )}
-                            <div className="hidden md:flex md:flex-1 md:gap-x-8 md:justify-end">
+                            {showOwnerControls && <div className="hidden md:flex md:flex-1 md:gap-x-8 md:justify-end">
                                 {isPublicPortfolio ? (
                                     <Link to="/dashboard" className="text-sm font-semibold leading-6 text-gray-900">
                                         My Profile
                                     </Link>
                                 ) : (
-                                    <a href={`/${profile?.userName}`} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold leading-6 text-gray-900">
+                                    <a href={`/${signedInUserName}`} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold leading-6 text-gray-900">
                                         Preview Profile
                                     </a>
                                 )}
@@ -81,8 +85,8 @@ const Header = () => {
                                 >
                                     Sign out
                                 </span>
-                            </div>
-                            <button onClick={() => setMenuOpen(true)} className={`p-2 md:hidden text-gray-700 ${isVisible ? "opacity-100" : "opacity-0"}`}>
+                            </div>}
+                            {showOwnerControls && <button onClick={() => setMenuOpen(true)} className={`p-2 md:hidden text-gray-700 ${isVisible ? "opacity-100" : "opacity-0"}`}>
                                 <svg
                                     className="h-6 w-6"
                                     fill="none"
@@ -93,9 +97,9 @@ const Header = () => {
                                 >
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
                                 </svg>
-                            </button>
+                            </button>}
                         </nav>
-                        <div className={`lg:hidden ${menuOpen ? '' : 'hidden'}`}>
+                        {showOwnerControls && <div className={`lg:hidden ${menuOpen ? '' : 'hidden'}`}>
                             <div className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
                                 <div className="flex items-center justify-end">
                                     <button onClick={() => setMenuOpen(false)} className="-m-2.5 rounded-md p-2.5 text-gray-700">
@@ -124,7 +128,7 @@ const Header = () => {
                                                 </Link>
                                             ) : (
                                                 <a
-                                                    href={`/${profile?.userName}`}
+                                                    href={`/${signedInUserName}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
@@ -142,7 +146,7 @@ const Header = () => {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div>}
                     </header>
                 </div>
             )}

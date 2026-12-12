@@ -66,7 +66,7 @@ const About = () => {
       </div>
 
       {educationItems?.length > 0 && (
-        <div className="px-8 py-2">
+        <div className="px-8 pb-14 pt-2">
           <h2 className="text-xl font-semibold py-2">Education</h2>
           <div className="flex flex-col gap-4">
             {educationItems.map((education) => (

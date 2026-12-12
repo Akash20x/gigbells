@@ -35,17 +35,22 @@ const CardPreview = () => {
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-full justify-center text-center items-center pt-12">
         <div
-          className="fixed inset-0 bg-gray-300 bg-opacity-75 transition-opacity"
+          className="fixed inset-0 z-0 bg-gray-300 bg-opacity-75 transition-opacity"
           onClick={handleClose}
         />
-        <div className="relative transform rounded-lg bg-white text-left shadow-xl transition-all py-8 md:py-12 px-8 md:px-16 h-full w-full">
+        <div className="relative z-10 transform rounded-lg bg-white text-left shadow-xl transition-all py-8 md:py-12 px-8 md:px-16 h-full w-full">
           <div className="relative max-w-2xl mx-auto">
-            <div className="absolute right-0 top-0 pr-4 pt-2 block">
+            <div className="absolute right-0 top-0 z-20 pr-4 pt-2 block">
               <button
+                type="button"
                 className="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                onClick={handleClose}
+                aria-label="Close subpage preview"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleClose();
+                }}
               >
-                <img src={closeSvg} className="h-6 w-6" />
+                <img src={closeSvg} alt="" className="h-6 w-6" />
               </button>
             </div>
 
@@ -58,7 +63,7 @@ const CardPreview = () => {
               />
             </div>
 
-            <div className="space-y-8">
+            <div className="subpage-preview-content space-y-8">
               {!isContentEmpty(editCard.subPage.description) && (
                 <div>
                   <h3 className="font-semibold text-lg">Project Description</h3>
@@ -66,7 +71,7 @@ const CardPreview = () => {
                     value={editCard.subPage.description}
                     readOnly={true}
                     theme={"bubble"}
-                    className={`font-quill-normal-ns`}
+                    className="mt-2 font-quill-normal-ns"
                   />
                 </div>
               )}
@@ -78,7 +83,7 @@ const CardPreview = () => {
                     value={editCard.subPage.functionality}
                     readOnly={true}
                     theme={"bubble"}
-                    className={`font-quill-normal-ns`}
+                    className="mt-2 font-quill-normal-ns"
                   />
                 </div>
               )}
@@ -175,7 +180,7 @@ const CardPreview = () => {
                   <button
                     data-project-image-preview-close
                     type="button"
-                    className="absolute right-4 top-4 flex h-14 w-14 items-center justify-center rounded-xl bg-white/10 text-4xl font-light hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:right-10 sm:top-10"
+                    className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-4xl font-light hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:right-10 sm:top-10 sm:h-14 sm:w-14 sm:rounded-xl"
                     aria-label="Close image preview"
                     onClick={imagePreview.closePreview}
                   >

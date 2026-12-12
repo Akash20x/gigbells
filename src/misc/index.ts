@@ -106,7 +106,8 @@ export const handleAxiosError = (error: unknown) => {
   const axiosError = error as AxiosError;
 
   if (axiosError.response) {
-    return axiosError.response.data;
+    const responseData = axiosError.response.data;
+    return typeof responseData === "string" ? { message: responseData } : responseData;
   }
 
   return { message: "An unknown error occurred" };

@@ -27,7 +27,7 @@ function CollectionPreview({ collection }: { collection: Collection }) {
 function SortableCollection({ collection }: { collection: Collection }) {
   const id = idOf(collection);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
-  return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`cursor-grab border-b border-gray-200 bg-white px-4 py-4 outline-none hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 active:cursor-grabbing ${isDragging ? "opacity-50" : ""}`} aria-label={`Reorder ${collection.name}`} {...attributes} {...listeners}>
+  return <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`touch-none select-none cursor-grab border-b border-gray-200 bg-white px-4 py-4 outline-none hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 active:cursor-grabbing ${isDragging ? "opacity-50" : ""}`} aria-label={`Reorder ${collection.name}`} {...attributes} {...listeners}>
     <div className="min-w-0"><h3 className="text-lg font-semibold text-gray-900">{collection.name || "Untitled collection"}</h3><CollectionPreview collection={collection} /></div>
   </li>;
 }

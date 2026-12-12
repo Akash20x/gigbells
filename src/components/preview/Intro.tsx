@@ -68,8 +68,8 @@ const Intro = () => {
                 </Link>
             </div>}
             <div className="w-full">
-                <div className={`flex text-gray-700 min-h-64 hero-background border border-pink-200 shadow-lg flex-col-reverse lg:flex-row md:mx-20 lg:mx-28 gap-0 lg:gap-5 rounded-3xl p-6 lg:px-20 lg:pt-12 ${profileData?.social?.length>0 ? 'lg:pb-12': 'lg:pb-24'}  rad-hero`}>
-                    <div className="flex w-full text-center lg:text-left lg:w-9/12 flex-col gap-3">
+                <div className={`flex text-gray-700 min-h-64 hero-background border border-pink-200 shadow-lg flex-col-reverse lg:flex-row md:mx-20 lg:mx-28 gap-0 lg:gap-5 rounded-3xl p-6 lg:px-20 lg:pt-12 ${profileData?.social?.length>0 ? 'lg:pb-8': 'lg:pb-24'}  rad-hero`}>
+                    <div className="flex w-full min-w-0 text-center lg:flex-1 lg:text-left flex-col gap-3">
                         <h1 className="text-3xl lg:text-4xl font-bold">{profileData.name}</h1>
                         <p className="text-lg lg:text-xl py-2 break-words">{profileData.description}</p>
                         <div className="hidden md:flex flex-wrap justify-center lg:justify-start gap-2">
@@ -107,8 +107,14 @@ const Intro = () => {
                         )}
                     </div>
 
-                    <div className="flex w-full lg:w-3/12 flex-col gap-3 lg:gap-5 items-center justify-center lg:justify-end">
-                        <img src={previewSrc ? previewSrc : defaultImg } className="w-2/5 md:w-1/3 lg:w-fit h-fit rounded-full mb-4 lg:mb-0" />
+                    <div className="flex w-full shrink-0 flex-col items-center justify-center gap-3 lg:w-64 lg:justify-end lg:gap-5">
+                        <div className="mb-4 h-48 w-48 overflow-hidden rounded-full md:h-56 md:w-56 lg:mb-0 lg:h-64 lg:w-64">
+                            <img
+                                src={previewSrc ? previewSrc : defaultImg}
+                                alt={profileData.name ? `${profileData.name}'s profile` : "Profile"}
+                                className="h-full w-full object-cover"
+                            />
+                        </div>
                         <div className="flex justify-center gap-4 items-center lg:flex-col lg:gap-2">
                     
                             {profileData.location && 

@@ -259,6 +259,18 @@ input[type="number"]::-webkit-inner-spin-button {
   text-align: center;
 }
 
+.font-quill.cursor-pointer .ql-editor,
+.font-quill-text-image.cursor-pointer .ql-editor {
+  cursor: pointer;
+}
+
+/* React Quill applies a text cursor to descendants, so clickable subpage cards
+   explicitly keep the pointer cursor across their entire content. */
+.subpage-card,
+.subpage-card * {
+  cursor: pointer !important;
+}
+
 .ql-editor ul{
   padding-left: 0px;
 }
@@ -286,6 +298,16 @@ input[type="number"]::-webkit-inner-spin-button {
   font-weight: normal;
 }
 
+/* Keep subpage feature lists close to their heading and avoid the wide
+   default Quill list gutter on small screens. */
+.subpage-preview-content .ql-editor :is(ol, ul) {
+  padding-left: 0;
+}
+
+.subpage-preview-content .ql-editor li {
+  padding-left: 1.1em;
+}
+
 .font-quill-text-image .ql-editor {
   font-size: 16px; 
   line-height: normal;
@@ -304,7 +326,17 @@ input[type="number"]::-webkit-inner-spin-button {
   line-height: 1.6; 
   font-weight:bold;
   color: #404040;
-  padding: 0px;
+}
+
+.card-text-editor .ql-container {
+  height: auto;
+}
+
+.card-text-editor .ql-container.ql-snow .ql-editor {
+  height: auto;
+  min-height: 5.33rem;
+  overflow-y: visible;
+  padding: 12px 15px;
 }
 
 

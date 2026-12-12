@@ -9,7 +9,7 @@ import ReactQuill from "react-quill-new";
 import CardImage from "../portfolio/CardImage";
 import CardPreview from "../portfolio/CardPreview";
 import { textColorMapping } from "../../misc/constant";
-import { getRGBA } from "../../misc";
+import { getRGBA, isContentEmpty } from "../../misc";
 import { AppDispatch } from "../../redux/store";
 import { Card, Portfolio as PortfolioType } from "../../misc/types";
 import { useState } from "react";
@@ -33,6 +33,7 @@ const Portfolio = () => {
         opacity: card.opacity,
         size: card.size,
         body: card.body,
+        bodyPos: card.bodyPos,
         url: card.url,
         image: card.image,
         mediaKind: card.mediaKind,
@@ -94,7 +95,7 @@ const Portfolio = () => {
                       >
                         <div className="flex rounded-3xl relative group bg-[#ffe7ce] h-full w-full">
                           <div
-                            className={`relative flex w-full h-full ${card.url || card.isSubPage ? "cursor-pointer" : "cursor-default"}`}
+                            className={`relative flex w-full h-full ${card.url || card.isSubPage ? "cursor-pointer" : "cursor-default"} ${card.isSubPage ? "subpage-card" : ""}`}
                             onClick={
                               card.isSubPage
                                 ? () => handleViewCard(cardIndex, card)
@@ -114,12 +115,14 @@ const Portfolio = () => {
                                 className="flex-1 rounded-3xl flex flex-col h-full items-center justify-center text-center text-lg px-8"
                                 style={{ background: card.color }}
                               >
-                                <ReactQuill
-                                  value={card.body}
-                                  readOnly={true}
-                                  theme={"bubble"}
-                                  className={`font-quill max-w-[12rem] ${textColorMapping[card.color]}`}
-                                />
+                                {!isContentEmpty(card.body) && (
+                                  <ReactQuill
+                                    value={card.body}
+                                    readOnly={true}
+                                    theme={"bubble"}
+                                    className={`font-quill max-w-[12rem] ${card.isSubPage ? "cursor-pointer" : ""} ${textColorMapping[card.color]}`}
+                                  />
+                                )}
                               </div>
                             )}
 
@@ -139,28 +142,30 @@ const Portfolio = () => {
                                   mediaKind={card.mediaKind}
                                   style={card.style}
                                 />
-                                <div className="absolute flex items-end justify-center w-full h-full flex-grow-0 overflow-y-hidden">
-                                  <div className="relative w-4/5 h-full flex justify-center text-center">
-                                    <div
-                                      className="absolute rounded-2xl leading-none md:leading-tight px-1.5 py-0.5 md:px-2.5 md:py-1.5  bottom-[1.5rem] bg-[#ffe7ce]/100"
-                                      style={{
-                                        background: getRGBA(
-                                          card.color,
-                                          card.opacity,
-                                        ),
-                                      }}
-                                    >
-                                      <div>
-                                        <ReactQuill
-                                          value={card.body}
-                                          readOnly={true}
-                                          theme={"bubble"}
-                                          className={`font-quill-text-image max-w-[12rem]  ${textColorMapping[card.color]}`}
-                                        />
+                                {!isContentEmpty(card.body) && (
+                                  <div className="absolute flex items-end justify-center w-full h-full flex-grow-0 overflow-y-hidden">
+                                    <div className={`relative ${card.bodyPos === "top" ? "w-[95%]" : "w-4/5"} h-full flex justify-center text-center`}>
+                                      <div
+                                        className={`absolute rounded-2xl leading-none md:leading-tight px-1.5 py-0.5 md:px-1.5 md:py-1.5 ${card.bodyPos === "top" ? "top-16" : "bottom-[1.5rem]"} bg-[#ffe7ce]/100`}
+                                        style={{
+                                          background: getRGBA(
+                                            card.color,
+                                            card.opacity,
+                                          ),
+                                        }}
+                                      >
+                                        <div>
+                                          <ReactQuill
+                                            value={card.body}
+                                            readOnly={true}
+                                            theme={"bubble"}
+                                            className={`font-quill-text-image ${card.bodyPos === "top" ? "max-w-full" : "max-w-[12rem]"} ${card.isSubPage ? "cursor-pointer" : ""} ${textColorMapping[card.color]}`}
+                                          />
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
-                                </div>
+                                )}
                               </>
                             )}
 

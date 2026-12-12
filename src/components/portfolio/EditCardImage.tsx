@@ -104,7 +104,7 @@ const EditCardImage = () => {
     <>    
     {!hasCompatibleMedia ?
         <div 
-            className="relative flex-1 flex justify-center items-center border-4 border-dashed m-4 font-bold uppercase rounded-xl text-center px-4 z-30"
+            className="relative flex min-h-0 flex-1 justify-center items-center border-4 border-dashed m-4 font-bold uppercase rounded-xl text-center px-4 z-30"
             style={{ color: colorMapping[textColor], borderColor: colorMapping[textColor] }} 
             onDrop={isUploading ? undefined : handleDrop}
             onDragOver={(e) => e.preventDefault()}
@@ -137,14 +137,14 @@ const EditCardImage = () => {
                                          
         </div>
         : 
-        <div className="relative flex-1 flex-col  justify-center items-center font-bold uppercase rounded-xl text-center -z-0">
+        <div className="relative flex h-full min-h-0 flex-1 flex-col justify-center items-center font-bold uppercase rounded-xl text-center -z-0">
             <img
                 src={cardImg}
                 alt={isGifCard ? "Card GIF preview" : "Card image preview"}
-                className=" object-cover rounded-xl h-full w-full"
+                className="block h-full min-h-0 w-full object-cover rounded-xl"
             />
                                                         
-            <div className="flex flex-row justify-center items-center gap-2 mt-2">
+            <div className="absolute left-0 right-0 top-full mt-2 flex flex-row justify-center items-center gap-2">
                 <button
                     className="rounded bg-white w-1/2 px-2 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 inline-flex items-center gap-1"
                     type="button"

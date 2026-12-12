@@ -3,7 +3,7 @@ import "react-quill-new/dist/quill.snow.css";
 import "react-quill-new/dist/quill.bubble.css";
 import EditCardImage from "./EditCardImage";
 import closeSvg from "../../assets/close.svg";
-import { getRGBA } from "../../misc";
+import { getRGBA, isContentEmpty } from "../../misc";
 import { BootstrapTooltip } from "../Tooltip";
 import { useSelector } from "react-redux";
 import {
@@ -32,6 +32,7 @@ const EditCard = () => {
   );
 
   const { collections, selectedCollectionIndex, editCard } = state;
+  const activeTextField = editCard.bodyPos || "bottom";
 
   const handleStyleChange = (
     newStyle: "text" | "image" | "text_image" | "gif",
@@ -73,7 +74,11 @@ const EditCard = () => {
   };
 
   const handleBodyChange = (value: string) => {
-    dispatch(setEditCard({ field: "body", value: value }));
+    dispatch(setEditCard({ field: "body", value }));
+  };
+
+  const handleTextFieldChange = (bodyPos: "top" | "bottom") => {
+    dispatch(setEditCard({ field: "bodyPos", value: bodyPos }));
   };
 
   const handleUrlChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,6 +98,7 @@ const EditCard = () => {
       size: editCard.size,
       opacity: editCard.opacity,
       body: editCard.body,
+      bodyPos: editCard.bodyPos,
       url: editCard.url,
       image: editCard.image,
       mediaKind: editCard.mediaKind,
@@ -403,14 +409,40 @@ const EditCard = () => {
                     </div>
                   </div>
 
-                  {/* Card Body  */}
-                  <div className="w-full max-w-[46rem] justify-start border-2 rounded-2xl px-4 sm:px-6 py-2 sm:pt-[0.75rem] sm:pb-[3.75rem] flex flex-col focus-within:border-black">
-                    <label className="text-sm px-2" htmlFor="profile_about">
-                      Edit body
-                    </label>
+                  {/* Card Text */}
+                  <div className="w-full max-w-[46rem] shrink-0 justify-start border-2 rounded-2xl px-4 sm:px-6 py-2 flex flex-col focus-within:border-black">
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                      <span className="px-2 text-sm">
+                        {editCard.style === "text"
+                          ? "Edit body"
+                          : `Edit ${activeTextField === "top" ? "title" : activeTextField === "bottom" ? "body" : "text"}`}
+                      </span>
+                      {editCard.style !== "text" && (
+                        <div className="inline-flex w-fit gap-1 rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Card text">
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTextField === "top"}
+                            onClick={() => handleTextFieldChange("top")}
+                            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${activeTextField === "top" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+                          >
+                            Title
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTextField === "bottom"}
+                            onClick={() => handleTextFieldChange("bottom")}
+                            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${activeTextField === "bottom" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+                          >
+                            Body
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <ReactQuill
                       theme="snow"
-                      className="py-2"
+                      className="card-text-editor shrink-0 py-2"
                       value={editCard.body}
                       onChange={handleBodyChange}
                     />
@@ -536,9 +568,10 @@ const EditCard = () => {
                       <div className="relative flex w-full h-full">
                         <div className="relative flex-1 flex h-full w-full">
                           {/* Text Card  */}
-                          {editCard.style === "text" && (
+                          {editCard.style === "text" &&
+                            !isContentEmpty(editCard.body) && (
                             <div
-                              className={`relative flex-1 flex justify-center items-center  m-4  rounded-xl text-center px-4 z-30 overflow-auto break-words`}
+                              className="relative flex-1 flex flex-col justify-center items-center m-4 rounded-xl text-center px-4 z-30 overflow-auto break-words"
                             >
                               <ReactQuill
                                 value={editCard.body}
@@ -554,24 +587,28 @@ const EditCard = () => {
 
                           {/* Text & Image Card  */}
                           {(editCard.style === "text_image" ||
-                            editCard.style === "gif") && (
-                            <div className="absolute flex items-end justify-center w-full h-full flex-grow-0 z-20">
-                              <div className="relative w-4/5 h-full flex justify-center text-center">
+                            editCard.style === "gif") &&
+                            !isContentEmpty(editCard.body) && (
+                            <div className="absolute inset-0 z-20 pointer-events-none">
+                              <div
+                                className="absolute flex items-end justify-center w-full h-full overflow-y-hidden"
+                              >
                                 <div
-                                  className={`absolute rounded-2xl leading-tight px-4 ${editCard.size === "small" ? "bottom-[1rem]" : "bottom-[4rem]"} z-20`}
-                                  style={{
-                                    background: getRGBA(
-                                      editCard.color,
-                                      editCard.opacity,
-                                    ),
-                                  }}
+                                  className={`relative ${activeTextField === "top" ? "w-[95%]" : "w-4/5"} h-full flex justify-center text-center`}
                                 >
-                                  <ReactQuill
-                                    value={editCard.body}
-                                    readOnly={true}
-                                    theme={"bubble"}
-                                    className={`font-quill-normal-center max-w-[14rem] ${textColorMapping[editCard.color]}`}
-                                  />
+                                  <div
+                                    className={`absolute rounded-2xl leading-none md:leading-tight px-1.5 py-0.5 md:px-1.5 md:py-1.5 ${activeTextField === "top" ? "top-16" : "bottom-[1.5rem]"}`}
+                                    style={{
+                                      background: getRGBA(editCard.color, editCard.opacity),
+                                    }}
+                                  >
+                                    <ReactQuill
+                                      value={editCard.body}
+                                      readOnly={true}
+                                      theme={"bubble"}
+                                      className={`font-quill-text-image ${activeTextField === "top" ? "max-w-full" : "max-w-[12rem]"} ${textColorMapping[editCard.color]}`}
+                                    />
+                                  </div>
                                 </div>
                               </div>
                             </div>

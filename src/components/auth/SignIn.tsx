@@ -29,12 +29,47 @@ const SignIn = () => {
         setData((prevData) => ({ ...prevData, [name]: value }));
     };
 
-    const handleGuestSignIn = ()=> {
-        setData({
-            email: `${import.meta.env.PORTAL_GUEST_EMAIL}`,
-            password: `${import.meta.env.PORTAL_GUEST_PASSWORD}`
-        });
+    const handleSignInFailure = (payload: unknown) => {
+        const message =
+            payload !== null &&
+            typeof payload === "object" &&
+            "message" in payload &&
+            typeof payload.message === "string"
+                ? payload.message
+                : "Sign In failed";
 
+        if (message.startsWith("Too many login attempts")) {
+            setData({ email: "", password: "" });
+            setIsPasswordVisible(false);
+        }
+
+        ToastNotification(message);
+    };
+
+    const handleGuestSignIn = async () => {
+        const email = import.meta.env.PORTAL_GUEST_EMAIL?.trim();
+        const password = import.meta.env.PORTAL_GUEST_PASSWORD?.trim();
+
+        if (!email || !password) {
+            ToastNotification("Guest mode is not configured");
+            return;
+        }
+
+        setData({ email, password });
+        setIsSubmitting(true);
+        try {
+            const result = await dispatch(signIn({ email, password }));
+
+            if (signIn.fulfilled.match(result)) {
+                navigate('/dashboard');
+            }
+
+            if (signIn.rejected.match(result)) {
+                handleSignInFailure(result.payload);
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     const handleGoogleCode = useCallback(async (code: string) => {
@@ -67,8 +102,7 @@ const SignIn = () => {
             }
 
             if (signIn.rejected.match(result)) {
-                const error = result.payload as { message?: string };
-                ToastNotification(error?.message || "Sign In failed");
+                handleSignInFailure(result.payload);
             }
         } finally {
             setIsSubmitting(false);
@@ -169,7 +203,7 @@ const SignIn = () => {
 
                                 <button type="submit" disabled={isSubmitting} className="w-full flex justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{isSubmitting ? 'Signing in…' : 'Sign in'}</button>
                                 
-                                <button type="button" onClick={handleGuestSignIn} disabled={isSubmitting} className="w-full flex justify-center rounded-md bg-indigo-400 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Guest Mode</button>
+                                <button type="button" onClick={handleGuestSignIn} disabled={isSubmitting} className="w-full flex justify-center rounded-md bg-indigo-400 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Guest Mode</button>
                             </form>
                         </div>
 

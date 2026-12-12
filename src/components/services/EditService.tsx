@@ -7,6 +7,7 @@ import {
   setShowServiceModal,
 } from "../../redux/userSlice";
 import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { createService, updateService } from "../../services/profileServices";
 import EditSkills from "../EditSkills";
 import closeSvg from "../../assets/close.svg";

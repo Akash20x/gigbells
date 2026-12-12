@@ -7,6 +7,7 @@ export interface Card {
     color: string;
     size: 'large' | 'small';
     body: string;
+    bodyPos?: 'top' | 'bottom';
     opacity: number;
     url: string;
     image: string;
@@ -110,6 +111,7 @@ export interface Education {
 
 export interface User {
     profile: ProfileData;
+    ownerUserName: string;
     accountEmail: string;
     profileImage: string;
     loading: boolean;

@@ -15,6 +15,14 @@ const CropPhotoModal = ({ src, onClose, onSave }: { src: string; onClose: () => 
     const [isSaving, setIsSaving] = useState(false);
     const [zoom, setZoom] = useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+    const [cropSize, setCropSize] = useState(() => Math.min(340, Math.max(240, window.innerWidth - 64)));
+
+    useEffect(() => {
+        const updateCropSize = () => setCropSize(Math.min(340, Math.max(240, window.innerWidth - 64)));
+        updateCropSize();
+        window.addEventListener("resize", updateCropSize);
+        return () => window.removeEventListener("resize", updateCropSize);
+    }, []);
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
@@ -56,10 +64,10 @@ const CropPhotoModal = ({ src, onClose, onSave }: { src: string; onClose: () => 
     return createPortal(
         <div className="fixed inset-0 z-[9999] overflow-y-auto overscroll-contain bg-slate-500/25" role="dialog" aria-modal="true" aria-labelledby="crop-profile-photo-title">
             <div className="flex min-h-full items-center justify-center p-4 sm:p-8">
-                <div className="relative w-full max-w-6xl rounded-xl bg-white px-8 py-10 shadow-2xl sm:px-16 sm:py-12">
-                <button type="button" className="absolute right-8 top-8 text-2xl leading-none text-slate-400 hover:text-slate-700" aria-label="Close crop photo dialog" onClick={onClose}>×</button>
+                <div className="relative w-full max-w-6xl rounded-xl bg-white px-4 py-8 shadow-2xl sm:px-16 sm:py-12">
+                <button type="button" className="absolute right-4 top-4 text-2xl leading-none text-slate-400 hover:text-slate-700 sm:right-8 sm:top-8" aria-label="Close crop photo dialog" onClick={onClose}>×</button>
                 <h2 id="crop-profile-photo-title" className="text-center text-2xl font-bold text-slate-700">Crop profile photo</h2>
-                <div className="relative mx-auto mt-12 h-[32rem] w-[32rem] overflow-hidden bg-[repeating-conic-gradient(#9ca3af_0%_25%,#e5e7eb_0%_50%)] bg-[length:16px_16px]">
+                <div className="relative mx-auto mt-8 h-[calc(100vw-4rem)] w-[calc(100vw-4rem)] max-h-[32rem] max-w-[32rem] overflow-hidden bg-[repeating-conic-gradient(#9ca3af_0%_25%,#e5e7eb_0%_50%)] bg-[length:16px_16px] sm:mt-12 sm:h-[32rem] sm:w-[32rem]">
                     <Cropper
                         image={src}
                         crop={crop}
@@ -67,7 +75,7 @@ const CropPhotoModal = ({ src, onClose, onSave }: { src: string; onClose: () => 
                         onCropComplete={(_, pixels) => setCroppedAreaPixels(pixels)}
                         aspect={1}
                         cropShape="round"
-                        cropSize={{ width: 340, height: 340 }}
+                        cropSize={{ width: cropSize, height: cropSize }}
                         objectFit="contain"
                         showGrid={false}
                         restrictPosition

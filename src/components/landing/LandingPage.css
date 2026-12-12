@@ -282,6 +282,7 @@
   font-size: clamp(42px, 4.35vw, 60px);
   line-height: 1.08;
   letter-spacing: -0.058em;
+  font-weight: 650;
 }
 .landing-workflow-copy > p:not(.landing-features-label) {
   max-width: 520px;
@@ -437,8 +438,8 @@
   font-size: 11px;
 }
 .landing-workflow-float-project {
-  top: 42px;
-  left: 9px;
+  top: 128px;
+  left: 12px;
   transform: rotate(-5deg);
 }
 .landing-workflow-float-service {
@@ -661,9 +662,13 @@
   .landing-workflow-float span:not(.landing-workflow-mail) {
     font-size: 9px;
   }
-  .landing-workflow-float-project,
-  .landing-workflow-float-service {
+  .landing-workflow-float-project {
     display: none;
+  }
+  .landing-workflow-float-service {
+    display: grid;
+    top: 205px;
+    right: -6px;
   }
   .landing-workflow-float-inquiry {
     bottom: 16px;

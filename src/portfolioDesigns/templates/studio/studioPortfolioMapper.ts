@@ -41,7 +41,7 @@ const starterKey = (value?: string) => plain(value).toLowerCase().replace(/\s+([
 export const modelFrom = (data: PublicPortfolioResponse) => {
   const p = data.profile;
   const description = starterKey(p?.description) === "this is your headline. introduce yourself 😍" ? "" : p?.description || "";
-  const about = starterKey(p?.about) === "describe yourself, share your experience, and highlight what you do" ? "" : p?.about || "";
+  const about = p?.about || "";
   const collections = (data.portfolio?.collections || [])
     .filter((collection) => collection.isPublished !== false)
     .map((collection) => ({
