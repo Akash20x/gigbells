@@ -34,7 +34,12 @@ export default function DashboardDesignPreview() {
       services: user.services,
     },
     portfolio: { collections },
-    contactAvailable: user.contactAvailable,
+    // The dashboard load returns the owner's verified response-email settings,
+    // while `contactAvailable` is only populated by the public contact route.
+    // Derive it here so every private design preview can render its form.
+    contactAvailable: Boolean(
+      user.profile.responseEmail && user.profile.responseEmailVerified,
+    ),
   };
 
   return (
