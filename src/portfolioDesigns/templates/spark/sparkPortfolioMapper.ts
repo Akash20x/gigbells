@@ -67,10 +67,7 @@ export function sparkModel(data: PublicPortfolioResponse) {
     plain(profile?.description).toLowerCase() === "this is your headline. introduce yourself 😍"
       ? ""
       : profile?.description || "";
-  const about = plain(profile?.about).toLowerCase() ===
-      "describe yourself, share your experience, and highlight what you do"
-    ? ""
-    : profile?.about || "";
+  const about = profile?.about || "";
   const collections = (data.portfolio?.collections || []).filter((collection) => collection.isPublished !== false).map((collection) => ({
     ...collection,
     cards: collection.cards || [],

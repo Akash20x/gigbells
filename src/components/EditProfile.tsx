@@ -178,13 +178,14 @@ const EditProfile = ({ profile, setProfile, handleClose }: EditProfileProps) => 
                       />
                       {showSocialErrors && socialErrors[index].link && <p className="mt-1 text-xs text-red-600">{socialErrors[index].link}</p>}
                     </div>
-                        <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 sm:mt-5" aria-label={`Remove social link ${index + 1}`}
+                        <button type="button" className="ml-auto inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 sm:ml-0 sm:mt-5 sm:w-11 sm:justify-center sm:px-0" aria-label={`Remove social link ${index + 1}`}
                         onClick={() => setProfile(prevProfile => ({
                           ...prevProfile,
                           social: prevProfile.social.filter((_, i) => i !== index),
                         }))}
                       >
                         <FiTrash2 aria-hidden="true" className="h-5 w-5" />
+                          <span className="sm:hidden">Remove link</span>
                         </button>
                     </div>
                   </div>

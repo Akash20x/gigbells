@@ -94,14 +94,14 @@ const ProfileServices = () => {
                     </button>
                 )}
 
-                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 justify-items-center gap-x-6 gap-y-8 sm:justify-items-start sm:grid-cols-[repeat(2,minmax(0,19rem))] lg:grid-cols-[repeat(3,minmax(0,19rem))]">
                     {services.map((service,index) => (
-                        <div key={service._id} className="relative h-72">
-                            <div className="flex flex-col bg-white border group border-gray-300 rounded-3xl py-10 hover:pt-8 will-change-transform transition-all px-6 h-full pb-16">
-                                <div className="relative text-2xl font-semibold leading-tight text-ellipsis overflow-hidden group-hover:mb-2 transition-all">
+                        <div key={service._id} className="relative h-80 w-full max-w-[19rem]">
+                            <div className="flex h-full flex-col bg-white border border-gray-300 rounded-3xl px-6 py-6">
+                                <div className={service.feeType === "Fixed fee" ? "min-h-[4.5rem] text-2xl font-semibold leading-tight" : "min-h-[5.5rem] text-2xl font-semibold leading-tight"}>
                                     {service.name}
                                 </div>
-                                <div>
+                                <div className={service.feeType === "Contact for pricing" ? "mt-auto" : ""}>
                                     <div className="uppercase text-gray-300 text-sm mt-4">
                                         {service.feeType === 'Fixed fee' ? 'Starting at' : ''}
                                     </div>
@@ -109,40 +109,40 @@ const ProfileServices = () => {
                                         {service.feeType === 'Fixed fee' ? formatServicePrice(service) : 'Contact for pricing'}
                                     </div>
                                 </div>
-                                <div className="flex flex-wrap gap-1 mt-4">
-                                    {service.skills.map((skill, index) => (
-                                        <div key={index} className="inline-flex shrink-0 border rounded-2xl px-2 py-1 text-xs">
-                                            {skill}
-                                        </div>
-                                    ))}
+                                <div className={`${service.feeType === "Contact for pricing" ? "" : "mt-auto"} flex items-end gap-2 pt-4`}>
+                                    <div className="flex min-w-0 flex-1 flex-wrap gap-1">
+                                        {service.skills.map((skill, index) => (
+                                            <div key={index} className="inline-flex shrink-0 border rounded-2xl px-2 py-1 text-xs">
+                                                {skill}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div onClick={() => handleViewService(index, service)} className="cursor-pointer shrink-0 rounded-full bg-backdrop px-5 py-2.5 text-sm shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-600 inline-flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-6 w-8">
+                                            <path fillRule="evenodd" d="M12.97 3.97a.75.75 0 011.06 0l7.5 7.5a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 11-1.06-1.06l6.22-6.22H3a.75.75 0 010-1.5h16.19l-6.22-6.22a.75.75 0 010-1.06z" clipRule="evenodd"></path>
+                                        </svg>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div onClick={() => handleViewService(index, service)} className="absolute cursor-pointer top-[10rem] right-[1rem] rounded-full bg-backdrop px-5 py-2.5 text-sm shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-600 inline-flex self-end mt-6 items-center max-w-full">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-6 w-8">
-                                    <path fillRule="evenodd" d="M12.97 3.97a.75.75 0 011.06 0l7.5 7.5a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 11-1.06-1.06l6.22-6.22H3a.75.75 0 010-1.5h16.19l-6.22-6.22a.75.75 0 010-1.06z" clipRule="evenodd"></path>
-                                </svg>
-                            </div>
-
-                            <div className="absolute w-full px-6 -mt-12 flex justify-between">
-                                <div
-                                    onClick={() => handleEdit(index, service)}
-                                    className="rounded cursor-pointer bg-white px-2 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 inline-flex self-end">
-                                    <span className="flex-1 flex items-center text-center w-full gap-1">
-                                        <span className="flex-1">
-                                            edit
+                                <div className="flex justify-between pt-4">
+                                    <div
+                                        onClick={() => handleEdit(index, service)}
+                                        className="rounded cursor-pointer bg-white px-2 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 inline-flex self-end">
+                                        <span className="flex-1 flex items-center text-center w-full gap-1">
+                                            <span className="flex-1">
+                                                edit
+                                            </span>
                                         </span>
-                                    </span>
-                                </div>
+                                    </div>
 
-                                <div
-                                    onClick={() => service._id && handleDelete(service._id)}
-                                    className="rounded cursor-pointer bg-white px-2 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 inline-flex self-end">
-                                    <span className="flex-1 flex items-center text-center w-full gap-1">
-                                        <span className="flex-1">
-                                            delete
+                                    <div
+                                        onClick={() => service._id && handleDelete(service._id)}
+                                        className="rounded cursor-pointer bg-white px-2 py-1 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 inline-flex self-end">
+                                        <span className="flex-1 flex items-center text-center w-full gap-1">
+                                            <span className="flex-1">
+                                                delete
+                                            </span>
                                         </span>
-                                    </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>

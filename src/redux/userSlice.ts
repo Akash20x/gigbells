@@ -3,11 +3,25 @@ import { fetchUserInfo, signIn, signInWithGoogle, signUp } from '../services/aut
 import { updateProfile, editProfileImage, fetchUserPortfolio, fetchPortfolioPreview, createAbout, createPosition, deletePosition, updatePosition, createEducation, deleteEducation, updateEducation, createService, deleteService, updateService, fetchPublicContactSettings, savePortfolioDesign, saveResponseEmail, verifyResponseEmail } from '../services/profileServices';
 import { AxiosErrorResponse, User } from '../misc/types';
 
+const ownerUserNameFromToken = (token: string | null): string => {
+    if (!token) return '';
+    try {
+        const payload = token.split('.')[1];
+        if (!payload) return '';
+        const normalizedPayload = payload.replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(normalizedPayload)).userName ?? '';
+    } catch {
+        return '';
+    }
+};
+
+const storedToken = localStorage.getItem("token");
+
 const initialState: User = {
     loading: false,
     previewLoading: false,
     error: null, 
-    token: localStorage.getItem("token"),
+    token: storedToken,
     profile: {
         name: '',
         description: '',
@@ -16,6 +30,7 @@ const initialState: User = {
         social: [], 
         userName: ''
     },
+    ownerUserName: ownerUserNameFromToken(storedToken),
     accountEmail: '',
     profileImage: '',
     about: "",
@@ -78,6 +93,7 @@ const userSlice = createSlice({
         logOut(state) {
             localStorage.removeItem("token")
             state.token = null;
+            state.ownerUserName = '';
             state.error = null;
         },
         setAbout(state, action) {
@@ -327,7 +343,7 @@ const userSlice = createSlice({
     extraReducers: (builder) => {
         builder.addCase(signUp.fulfilled, (_, action) => {  
             localStorage.setItem("token", action.payload.token)
-            return { ...initialState, token: action.payload.token }
+            return { ...initialState, token: action.payload.token, ownerUserName: ownerUserNameFromToken(action.payload.token) }
         })
         builder.addCase(signUp.rejected, (state, action) => {  
             state.error = (action.payload as AxiosErrorResponse).message;
@@ -335,7 +351,7 @@ const userSlice = createSlice({
 
         builder.addCase(signIn.fulfilled, (_, action) => {
             localStorage.setItem("token", action.payload.token);  
-            return { ...initialState, token: action.payload.token }
+            return { ...initialState, token: action.payload.token, ownerUserName: ownerUserNameFromToken(action.payload.token) }
         })
 
         builder.addCase(signIn.rejected, (state, action) => {
@@ -343,7 +359,7 @@ const userSlice = createSlice({
         })
         builder.addCase(signInWithGoogle.fulfilled, (_, action) => {
             localStorage.setItem("token", action.payload.token);
-            return { ...initialState, token: action.payload.token };
+            return { ...initialState, token: action.payload.token, ownerUserName: ownerUserNameFromToken(action.payload.token) };
         })
         builder.addCase(signInWithGoogle.rejected, (state, action) => {
             state.error = (action.payload as AxiosErrorResponse).message;
@@ -368,6 +384,7 @@ const userSlice = createSlice({
             state.error = null
             const payload = action.payload;
             state.profile.userName = payload?.user?.userName
+            state.ownerUserName = payload?.user?.userName ?? ''
         }) 
         builder.addCase(fetchUserInfo.rejected, (state, action) => {
             state.error = (action.payload as AxiosErrorResponse).message;
@@ -391,6 +408,7 @@ const userSlice = createSlice({
             const profileSocial = Array.isArray(social) ? social : [];
 
             state.accountEmail = action.payload.accountEmail ?? '';
+            state.ownerUserName = userName;
 
             state.profile = {
                 name: name,

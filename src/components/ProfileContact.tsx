@@ -12,12 +12,15 @@ const fieldClass = "mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate
 const ProfileContact = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { profile, accountEmail, services, currentService } = useSelector((state: { user: User }) => state.user);
+  const guestEmail = import.meta.env.PORTAL_GUEST_EMAIL?.trim().toLowerCase();
+  const isGuestAccount = Boolean(guestEmail && accountEmail.trim().toLowerCase() === guestEmail);
   const [isSavingResponseEmail, setIsSavingResponseEmail] = useState(false);
   const [isSendingTestEmail, setIsSendingTestEmail] = useState(false);
   const [isTestEmailModalOpen, setIsTestEmailModalOpen] = useState(false);
   const [isVerifyingResponseEmail, setIsVerifyingResponseEmail] = useState(false);
   const [isEditingResponseEmail, setIsEditingResponseEmail] = useState(false);
   const [isVerificationInProgress, setIsVerificationInProgress] = useState(false);
+  const [hasGuestVerificationAttempted, setHasGuestVerificationAttempted] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
   const [formData, setFormData] = useState({
     responseEmail: "",
@@ -34,6 +37,11 @@ const ProfileContact = () => {
 
   const handleResponseSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (isGuestAccount) {
+      setHasGuestVerificationAttempted(true);
+      return;
+    }
+
     setIsSavingResponseEmail(true);
 
     try {
@@ -51,6 +59,8 @@ const ProfileContact = () => {
 
   const handleVerificationSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (isGuestAccount) return;
+
     setIsVerifyingResponseEmail(true);
 
     try {
@@ -79,6 +89,7 @@ const ProfileContact = () => {
     setIsVerificationInProgress(false);
     setFormData((current) => ({ ...current, responseEmail: profile.responseEmail || accountEmail }));
     setIsEditingResponseEmail(false);
+    setHasGuestVerificationAttempted(false);
   };
 
   const sendTestEmail = async () => {
@@ -128,30 +139,36 @@ const ProfileContact = () => {
         {isVerificationInProgress && profile.pendingResponseEmail && !isEditingResponseEmail ? (
           <div className="mt-5 rounded-xl border border-fuchsia-100 bg-fuchsia-50/60 p-4">
             <p className="text-sm font-semibold text-slate-800">Verify {profile.pendingResponseEmail}</p>
-            <p className="mt-1 text-xs leading-5 text-slate-600">We sent a 6-digit code to this address. It will not receive inquiries until it is verified.</p>
-            <form className="mt-4" onSubmit={handleVerificationSubmit}>
-              <label htmlFor="response-email-verification-code" className="text-xs font-semibold text-slate-700">Verification code</label>
-              <input
-                id="response-email-verification-code"
-                name="verificationCode"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                value={verificationCode}
-                onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, ""))}
-                placeholder="000000"
-                className={`${fieldClass} tracking-[0.3em]`}
-                required
-              />
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button type="submit" disabled={isVerifyingResponseEmail || verificationCode.length !== 6} className="get-in h-10 rounded-full px-5 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 disabled:cursor-not-allowed disabled:opacity-60">
-                  {isVerifyingResponseEmail ? "Verifying…" : "Verify email"}
-                </button>
-                <button type="button" onClick={startEditingResponseEmail} className="h-10 rounded-full px-3 text-xs font-semibold text-fuchsia-700 hover:bg-fuchsia-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700">Change email</button>
-              </div>
-            </form>
+            {isGuestAccount ? (
+              <p className="mt-1 text-xs leading-5 text-amber-800">Email verification isn't available in guest mode. Sign in with a personal account to use this feature.</p>
+            ) : (
+              <>
+                <p className="mt-1 text-xs leading-5 text-slate-600">We sent a 6-digit code to this address. It will not receive inquiries until it is verified.</p>
+                <form className="mt-4" onSubmit={handleVerificationSubmit}>
+                  <label htmlFor="response-email-verification-code" className="text-xs font-semibold text-slate-700">Verification code</label>
+                  <input
+                    id="response-email-verification-code"
+                    name="verificationCode"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={verificationCode}
+                    onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, ""))}
+                    placeholder="000000"
+                    className={`${fieldClass} tracking-[0.3em]`}
+                    required
+                  />
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <button type="submit" disabled={isVerifyingResponseEmail || verificationCode.length !== 6} className="get-in h-10 rounded-full px-5 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 disabled:cursor-not-allowed disabled:opacity-60">
+                      {isVerifyingResponseEmail ? "Verifying…" : "Verify email"}
+                    </button>
+                    <button type="button" onClick={startEditingResponseEmail} className="h-10 rounded-full px-3 text-xs font-semibold text-fuchsia-700 hover:bg-fuchsia-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700">Change email</button>
+                  </div>
+                </form>
+              </>
+            )}
           </div>
         ) : (profile.responseEmail && profile.responseEmailVerified && !isEditingResponseEmail ? (
           <>
@@ -175,16 +192,20 @@ const ProfileContact = () => {
               className={fieldClass}
               required
             />
-            <p className="mt-3 text-xs leading-5 text-slate-500">Verify that you own this email address before it can receive customer inquiries.</p>
+            {isGuestAccount && hasGuestVerificationAttempted ? (
+              <p className="mt-3 text-xs leading-5 text-amber-800">Email verification isn't available in guest mode. Sign in with a personal account to use this feature.</p>
+            ) : !isGuestAccount ? (
+              <p className="mt-3 text-xs leading-5 text-slate-500">Verify that you own this email address before it can receive customer inquiries.</p>
+            ) : null}
             <div className="mt-4 flex items-center gap-3">
-              <button type="submit" disabled={isSavingResponseEmail} className="get-in h-10 rounded-full px-5 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 disabled:cursor-not-allowed disabled:opacity-60">
-              {isSavingResponseEmail ? "Sending code…" : "Verify"}
+              <button type="submit" disabled={isSavingResponseEmail || (isGuestAccount && hasGuestVerificationAttempted)} className="get-in h-10 rounded-full px-5 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 disabled:cursor-not-allowed disabled:opacity-60">
+                {isSavingResponseEmail ? "Sending code…" : "Verify"}
               </button>
               {(profile.responseEmail || (isVerificationInProgress && profile.pendingResponseEmail)) && (
-                <button type="button" onClick={cancelResponseEmailEdit} disabled={isSavingResponseEmail} className="h-10 rounded-full px-4 text-xs font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 disabled:cursor-not-allowed">
+                <button type="button" onClick={cancelResponseEmailEdit} disabled={isSavingResponseEmail} className="h-10 rounded-full bg-slate-100 px-4 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-700 disabled:cursor-not-allowed">
                   Cancel
                 </button>
-              )}
+            )}
             </div>
           </form>
         ))}

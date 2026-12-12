@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import CloseIcon from "../assets/file-remove.svg";
 import { deleteFromCloudinary, getCloudinaryPublicId, uploadToCloudinary } from "../services/cloudinary";
+import ToastNotification from "./ToastNotification";
 
 interface FileData {
   name: string;
@@ -12,25 +13,71 @@ interface UploadImagesProps {
   setData: (images: { name: string; url?: string }[]) => void;
 }
 
+interface PendingFile {
+  id: string;
+  name: string;
+}
+
+const PendingImageRow = ({ file }: { file: PendingFile }) => (
+  <div className="text-blue bg-white px-4 py-2 flex items-center justify-between border rounded-md shadow-sm">
+    <div className="h-10 w-10 shrink-0 rounded-md bg-gray-100 flex items-center justify-center" role="status" aria-label={`Uploading ${file.name}`}>
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-500" aria-hidden="true" />
+    </div>
+    <span className="max-w-[10rem] sm:max-w-[20rem] md:max-w-[10rem] lg:max-w-[24rem]">{file.name}</span>
+    <span className="h-3 w-3" aria-hidden="true" />
+  </div>
+);
+
 
 const UploadImages = ({ data, setData }: UploadImagesProps) => {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const dataRef = useRef(data);
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
+
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
  
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      const newFiles = await Promise.all(
-        Array.from(event.target.files).map(async (file) => ({
-          name: file.name,
-          url: await uploadToCloudinary(file),
-        }))
-      );
-      setData([...data, ...newFiles]);
-    }
+    const files = Array.from(event.target.files ?? []);
+    if (files.length === 0) return;
+
+    const uploads = files.map((file, index) => ({
+      file,
+      id: `${Date.now()}-${index}-${file.name}`,
+    }));
+
+    setPendingFiles((current) => [
+      ...current,
+      ...uploads.map(({ id, file }) => ({ id, name: file.name })),
+    ]);
+    event.target.value = "";
+
+    uploads.forEach(async ({ file, id }) => {
+      try {
+        const url = await uploadToCloudinary(file);
+
+        if (!url) {
+          ToastNotification(`Could not upload ${file.name}`);
+          return;
+        }
+
+        const nextFiles = [...dataRef.current, { name: file.name, url }];
+        dataRef.current = nextFiles;
+        setData(nextFiles);
+      } catch {
+        ToastNotification(`Could not upload ${file.name}`);
+      } finally {
+        setPendingFiles((current) => current.filter((pending) => pending.id !== id));
+      }
+    });
   };
 
   const handleRemoveFile = async (index: number) => {
-    setData(data.filter((_, i) => i !== index));
+    const nextFiles = dataRef.current.filter((_, i) => i !== index);
+    dataRef.current = nextFiles;
+    setData(nextFiles);
 
     const imgUrl = data[index].url 
     const publicId = getCloudinaryPublicId(imgUrl);
@@ -62,7 +109,7 @@ const UploadImages = ({ data, setData }: UploadImagesProps) => {
         </label>
       </div>
 
-      {data?.length > 0 && (
+      {(data.length > 0 || pendingFiles.length > 0) && (
         <div className="mt-2 space-y-2">
           {data.map((file, index) => (
             <div
@@ -79,6 +126,7 @@ const UploadImages = ({ data, setData }: UploadImagesProps) => {
               />
             </div>
           ))}
+          {pendingFiles.map((file) => <PendingImageRow key={file.id} file={file} />)}
         </div>
       )}
     </div>

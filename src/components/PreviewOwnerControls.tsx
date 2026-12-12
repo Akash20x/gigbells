@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { logOut } from "../redux/userSlice";
 import { resetPortfolio } from "../redux/portfolioSlice";
 import type { AppDispatch } from "../redux/store";
@@ -12,9 +12,11 @@ type PreviewOwnerControlsProps = {
 export default function PreviewOwnerControls({ variant }: PreviewOwnerControlsProps) {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const token = useSelector((state: { user: User }) => state.user.token);
+  const location = useLocation();
+  const { username } = useParams();
+  const { token, ownerUserName } = useSelector((state: { user: User }) => state.user);
 
-  if (!token) return null;
+  if (!token || username !== ownerUserName || /^\/dashboard\/[^/]+\/preview$/.test(location.pathname)) return null;
 
   const signOut = () => {
     dispatch(logOut());

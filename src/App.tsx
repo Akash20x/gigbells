@@ -17,6 +17,7 @@ const ProfileContact = lazy(() => import("./components/ProfileContact"));
 const ProfilePortfolio = lazy(() => import("./components/portfolio/ProfilePortfolio"));
 const ProfileAbout = lazy(() => import("./components/ProfileAbout"));
 const ProfileServices = lazy(() => import("./components/services/ProfileServices"));
+const DashboardDesignPreview = lazy(() => import("./components/DashboardDesignPreview"));
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
             </Route>
 
             <Route path="/dashboard/contact" element={<ProfileContact />}/>
+            <Route path="/dashboard/:username/preview" element={<DashboardDesignPreview />}/>
  
           </Route>
 

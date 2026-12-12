@@ -9,15 +9,16 @@ const CardImage = ({
   mediaKind?: CardMediaKind;
   style: 'image' | 'text_image' | 'gif';
 }) => {
+  const hasMedia = hasCardMediaForStyle(cardImg, mediaKind, style);
 
   return (
     <>
-      {hasCardMediaForStyle(cardImg, mediaKind, style) &&
-        <div className="relative flex-1 flex-col  justify-center items-center font-bold uppercase rounded-xl text-center -z-0">
+      {hasMedia &&
+        <div className="relative flex-1 flex-col justify-center items-center font-bold uppercase rounded-xl text-center -z-0">
             <img
               src={cardImg}
               alt="Card Image"
-              className=" object-cover rounded-xl h-full w-full"
+              className="h-full w-full rounded-xl object-cover"
             />                              
         </div>
       }
