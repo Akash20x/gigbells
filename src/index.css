@@ -99,7 +99,7 @@ body{
 
 .preview-owner-controls__mobile :is(a, button):hover { background: rgba(127, 127, 127, .1); }
 
-.preview-owner-controls--midnight { color: var(--td-muted); }
+.preview-owner-controls--midnight { color: var(--midnight-muted); }
 .preview-owner-controls--midnight .preview-owner-controls__desktop {
   gap: 2px;
   padding: 2px;
@@ -113,9 +113,9 @@ body{
 }
 .preview-owner-controls--midnight .preview-owner-controls__desktop :is(a, button):hover {
   background: rgba(73, 217, 247, .12);
-  color: var(--td-text);
+  color: var(--midnight-text);
 }
-.preview-owner-controls--midnight .preview-owner-controls__mobile > div { background: var(--td-surface); }
+.preview-owner-controls--midnight .preview-owner-controls__mobile > div { background: var(--midnight-panel); }
 
 .preview-owner-controls--studio { color: #36365a; }
 .preview-owner-controls--studio .preview-owner-controls__desktop {

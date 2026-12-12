@@ -49,6 +49,7 @@ const Header = () => {
         && /^\/[^/]+(?:\/(?:about|services|contact))?$/.test(location.pathname);
     const showOwnerControls = !isAnyPublicPortfolio || isPublicPortfolio;
     const isContactPage = location.pathname.endsWith("/contact");
+    const isDashboardContactPage = location.pathname === "/dashboard/contact";
     const contactPath = isPublicPortfolio
         ? `/${encodeURIComponent(signedInUserName || "")}/contact`
         : "/dashboard/contact";
@@ -70,6 +71,11 @@ const Header = () => {
                                 </Link>
                             )}
                             {showOwnerControls && <div className="hidden md:flex md:flex-1 md:gap-x-8 md:justify-end">
+                                {isDashboardContactPage && (
+                                    <Link to="/dashboard" className="text-sm font-semibold leading-6 text-gray-900">
+                                        Dashboard
+                                    </Link>
+                                )}
                                 {isPublicPortfolio ? (
                                     <Link to="/dashboard" className="text-sm font-semibold leading-6 text-gray-900">
                                         My Profile
@@ -119,6 +125,15 @@ const Header = () => {
                                     <div className="-my-6 divide-y divide-gray-500/10">
                                         <div className="space-y-2 py-6"></div>
                                         <div className="py-6">
+                                            {isDashboardContactPage && (
+                                                <Link
+                                                    to="/dashboard"
+                                                    onClick={() => setMenuOpen(false)}
+                                                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                                                >
+                                                    Dashboard
+                                                </Link>
+                                            )}
                                             {validPaths.includes(location.pathname) ? (
                                                 <Link
                                                     to="/dashboard"
