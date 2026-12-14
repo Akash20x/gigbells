@@ -16,24 +16,28 @@ const features = [
 
 const faqs = [
   {
-    question: "Do I need a website to use Gigbells?",
-    answer: "No. Your Gigbells username gives you a public portfolio link. Add your work and details in the dashboard, and link to other sites when you want to.",
+    question: "What can I add to my Gigbells profile?",
+    answer: "Add your projects, professional experience, and services in one place. Your username creates a shareable profile link for visitors to explore.",
   },
   {
-    question: "Can I show more than a project thumbnail?",
-    answer: "Yes. A project can include a detailed view with a description, more images, skills, and links to live work or code.",
+    question: "Do I need coding skills to use Gigbells?",
+    answer: "No. You can create and update your profile from your dashboard without writing code. Focus on your work while Gigbells handles the portfolio layout.",
   },
   {
     question: "Can I change my portfolio design later?",
-    answer: "Yes. Choose another design from your dashboard. Your saved profile, projects, and services stay in place.",
+    answer: "Build and edit your portfolio in the default Classic design. When you are ready to explore a different look, choose another design, preview it privately, and publish it when you want to make the change live.",
   },
   {
-    question: "Can I hide work while I update it?",
-    answer: "You can hide a collection from your public portfolio without deleting it, then publish it again when it is ready.",
+    question: "Can I organize my work into sections?",
+    answer: "Yes. Group projects into sections, called collections in your dashboard, and add multiple project cards to each. You can also reorder sections to shape how visitors explore your work.",
   },
   {
-    question: "How do visitors contact me?",
-    answer: "Visitors can send an inquiry from your portfolio and choose a service to ask about. You need to verify your response email before inquiries can reach it.",
+    question: "Can I hide part of my portfolio while I update it?",
+    answer: "Yes. Hide an entire portfolio section from public view without deleting it. Publish the section again whenever it is ready to share.",
+  },
+  {
+    question: "How do inquiries reach me?",
+    answer: "Visitors can use the Contact page/section on your public portfolio to send you an inquiry. To set it up, verify your email address on the Contact page in your dashboard, then send a test inquiry to confirm everything is working.",
   },
 ] as const;
 

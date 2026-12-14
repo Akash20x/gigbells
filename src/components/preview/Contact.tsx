@@ -63,7 +63,7 @@ const Contact = () => {
 
   if (!contactAvailable) {
     return (
-      <main className="mx-auto flex min-h-[100dvh] w-full items-center px-4 py-8 sm:px-6 md:py-10" style={{ maxWidth: "44rem" }}>
+      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full items-center px-4 py-8 sm:px-6 md:min-h-[calc(100dvh-4.5rem)] md:py-10" style={{ maxWidth: "44rem" }}>
         <section aria-labelledby="contact-heading" className="relative w-full overflow-hidden border border-fuchsia-100 bg-gradient-to-br from-white via-white to-fuchsia-50/70 px-6 py-10 text-center sm:px-12 sm:py-14" style={{ borderRadius: "2rem", boxShadow: "0 22px 54px rgba(122, 71, 157, 0.12), 0 4px 16px rgba(122, 71, 157, 0.05)" }}>
           <div aria-hidden="true" className="absolute -start-12 -top-14 h-36 w-36 rounded-full bg-fuchsia-100/60 blur-2xl" />
           <div aria-hidden="true" className="absolute -bottom-16 -end-12 h-40 w-40 rounded-full bg-violet-100/60 blur-2xl" />
